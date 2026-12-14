@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package dev.idroid.panel;
+package io.github.bxiidn.iosapp;
 
 import java.io.File;
 import java.nio.file.Files;

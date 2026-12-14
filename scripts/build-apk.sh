@@ -168,9 +168,15 @@ mkdir -p "$O/assets" && cp LICENSE "$O/assets/LICENSE"
 (cd "$O" && zip -q base.apk assets/LICENSE)
 "$BT/zipalign" -f 4 "$O/base.apk" "$O/aligned.apk"
 # One signing key for every build, so a new build installs over the last one.
+# The release key's store, alias and password come from the environment (KEYSTORE_PASS,
+# KEY_ALIAS: GitHub Actions takes them from the repository's secrets); a local build without
+# them makes and keeps a key of its own.
 KS=build/debug.keystore
-[ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass android -keypass android -alias debug -keyalg RSA \
-  -keysize 2048 -validity 10000 -dname "CN=iDroid debug" >/dev/null 2>&1
-"$BT/apksigner" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android --out "$O/idroid.apk" "$O/aligned.apk"
+KS_PASS="${KEYSTORE_PASS:-android}"
+KS_ALIAS="${KEY_ALIAS:-debug}"
+[ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass "$KS_PASS" -keypass "$KS_PASS" -alias "$KS_ALIAS" -keyalg RSA \
+  -keysize 2048 -validity 10000 -dname "CN=iOS App local build" >/dev/null 2>&1
+KS_PASS_ENV="$KS_PASS" "$BT/apksigner" sign --ks "$KS" --ks-key-alias "$KS_ALIAS" --ks-pass env:KS_PASS_ENV --key-pass env:KS_PASS_ENV \
+  --out "$O/idroid.apk" "$O/aligned.apk"
 ls -l "$O/idroid.apk"
 echo "build-apk.sh: version $VERSION_NAME ($VERSION_CODE)"

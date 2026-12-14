@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<rect width="108" height="108" rx="24" fill="#15171C"/>
+<path fill="#F5F5F7" d="M32,25 h12 a7,7 0 0 1 7,7 v12 a7,7 0 0 1 -7,7 h-12 a7,7 0 0 1 -7,-7 v-12 a7,7 0 0 1 7,-7 zM64,25 h12 a7,7 0 0 1 7,7 v12 a7,7 0 0 1 -7,7 h-12 a7,7 0 0 1 -7,-7 v-12 a7,7 0 0 1 7,-7 zM32,57 h12 a7,7 0 0 1 7,7 v12 a7,7 0 0 1 -7,7 h-12 a7,7 0 0 1 -7,-7 v-12 a7,7 0 0 1 7,-7 z"/><path fill="#2F80FF" d="M64,57 h12 a7,7 0 0 1 7,7 v12 a7,7 0 0 1 -7,7 h-12 a7,7 0 0 1 -7,-7 v-12 a7,7 0 0 1 7,-7 z"/>
+</svg>
