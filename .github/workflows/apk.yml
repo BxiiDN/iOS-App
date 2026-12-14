@@ -152,9 +152,14 @@ jobs:
           mkdir -p build
           if [ -n "$KEYSTORE" ]; then
             echo "$KEYSTORE" | base64 --decode > build/debug.keystore
-            [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] || { echo "::error::ANDROID_KEYSTORE needs ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS"; exit 1; }
-            echo "KEYSTORE_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
-            echo "KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+            # Without ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS: a keystore made the way
+            # iDroid's build-apk.sh makes one (password "android", alias "debug").
+            echo "KEYSTORE_PASS=${KEYSTORE_PASS:-android}" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=${KEY_ALIAS:-debug}" >> "$GITHUB_ENV"
+            echo "::add-mask::${KEYSTORE_PASS:-android}"
+            keytool -list -keystore build/debug.keystore -storepass "${KEYSTORE_PASS:-android}" -alias "${KEY_ALIAS:-debug}" >/dev/null \
+              || { echo "::error::ANDROID_KEYSTORE does not open with the given password and alias (secrets ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS)"; exit 1; }
+            keytool -list -v -keystore build/debug.keystore -storepass "${KEYSTORE_PASS:-android}" -alias "${KEY_ALIAS:-debug}" | grep -E "SHA256:" | head -1
           elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
             echo "::error::a release needs iOS App's permanent key (secret ANDROID_KEYSTORE)"; exit 1
           else
