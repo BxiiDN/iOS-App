@@ -47,6 +47,6 @@
     <string name="ipa_encrypted">%1$s dienkripsi oleh App Store (FairPlay) dan tidak bisa dijalankan. Gunakan IPA tanpa enkripsi yang boleh Anda jalankan; iOS App tidak membuka DRM.</string>
     <string name="ipa_no_arm64">%1$s tidak punya kode 64-bit (%2$s). iOS 27 hanya menjalankan aplikasi arm64.</string>
     <string name="ipa_too_new">%1$s butuh iOS %2$s; runtime memakai iOS %3$s.</string>
-    <string name="ipa_invalid">%1$s tidak bisa diinstal: %2$s.</string>
+    <string name="ipa_check_invalid">%1$s tidak bisa diinstal: %2$s.</string>
     <string name="ipa_ipad_only">%1$s hanya untuk iPad; mungkin tidak terbuka di runtime iPhone.</string>
 </resources>

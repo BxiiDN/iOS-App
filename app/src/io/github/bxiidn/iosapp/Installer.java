@@ -186,7 +186,7 @@ final class Installer {
             case TOO_NEW:
                 return c.getString(R.string.ipa_too_new, info.name, info.minimumOS, IpaInfo.RUNTIME_IOS);
             case INVALID:
-                return c.getString(R.string.ipa_invalid, info.name.isEmpty() ? job.name : info.name, String.valueOf(info.problem));
+                return c.getString(R.string.ipa_check_invalid, info.name.isEmpty() ? job.name : info.name, String.valueOf(info.problem));
             default:
                 try {
                     info.save(IosApps.metaDir(c), job.name, job.bytes);

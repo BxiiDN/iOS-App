@@ -305,6 +305,6 @@
     <string name="ipa_encrypted">%1$s is encrypted by the App Store (FairPlay) and cannot run. Use an unencrypted IPA you are allowed to run; iOS App does not remove DRM.</string>
     <string name="ipa_no_arm64">%1$s has no 64-bit code (%2$s). iOS 27 runs arm64 apps only.</string>
     <string name="ipa_too_new">%1$s needs iOS %2$s; the runtime has iOS %3$s.</string>
-    <string name="ipa_invalid">%1$s cannot be installed: %2$s.</string>
+    <string name="ipa_check_invalid">%1$s cannot be installed: %2$s.</string>
     <string name="ipa_ipad_only">%1$s is made for iPad only; it may not open on the iPhone runtime.</string>
 </resources>
