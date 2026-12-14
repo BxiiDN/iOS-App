@@ -73,3 +73,14 @@ the install does.
   iDroid's IPA receiver.
 - Guest paths from the catalog are canonicalized and must stay inside the app's iOS root.
 - Restores refuse paths that leave the container and absolute or `..` symlink targets.
+
+## Locking iOS on the screen
+
+The padlock over iOS (iPhone and iPad) locks iOS in place with Android's app pinning
+(`Activity.startLockTask`, `IosLock.java`). Locked, Android's Home gesture from the bottom,
+Recents and the notification shade do not leave iOS, and a back from either edge stays in iOS
+(the right edge is still iOS's Home). Tap the padlock to unlock; Android's own unpinning
+(swipe up and hold, or hold Back and Overview) also works, so the lock is never a trap.
+An app that is not a device owner can only ask Android to pin it: Android shows its prompt,
+and where app pinning is turned off in its settings nothing is pinned and the app says so.
+The padlock can be dragged to either side; *Settings → Lock button* hides it while unlocked.

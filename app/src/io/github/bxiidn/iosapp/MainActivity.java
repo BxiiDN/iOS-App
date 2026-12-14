@@ -39,6 +39,7 @@ public final class MainActivity extends Activity {
     private volatile long guestAt;   // when iOS's last came
     private PanelView panel;
     private GuestQuickActions quickActions;
+    private IosLock lock;  // iPhone and iPad: Android pins iOS on the screen
     private HomeReady homeReady;
     private DisplayManager displayManager;
     private final DisplayManager.DisplayListener displayListener = new DisplayManager.DisplayListener() {
@@ -203,6 +204,7 @@ public final class MainActivity extends Activity {
         if (!watch) Installer.recover(this);
         if (savedInstanceState == null) Installer.handle(this, getIntent());  // IPA files (InstallActivity)
         if (device == Device.PHONE) quickActions = new GuestQuickActions(this, panel);
+        if (device == Device.PHONE || device == Device.PAD) lock = new IosLock(this);
         if (savedInstanceState == null) handleQuickActions(getIntent());
         if (savedInstanceState == null && device == Device.PHONE) IosApps.handleOpenIntent(this, getIntent());  // the launcher's app
         UpdateCheck.onLaunch(this);  // a newer release on GitHub: offered in a dialog
@@ -235,6 +237,7 @@ public final class MainActivity extends Activity {
             macControls.setKeyboardOpen(false);
             return;
         }
+        if (lock != null && lock.locked()) return;  // pinned: a back stays with iOS
         if (mac || !panel.showsIos()) {
             moveTaskToBack(true);
         } else {
@@ -566,6 +569,7 @@ public final class MainActivity extends Activity {
         super.onPictureInPictureModeChanged(small, config);
         if (panel == null) return;
         if (quickActions != null) quickActions.setActive(resumed && !small);
+        if (lock != null) lock.setActive(resumed && !small);
         // The panel and audio stay connected until onStop. Release capture while minimized.
         if (small) {
             panel.cancelTouches();
@@ -602,6 +606,7 @@ public final class MainActivity extends Activity {
         resumed = true;
         syncMacDisplay();
         if (quickActions != null) quickActions.setActive(!isInPictureInPictureMode());
+        if (lock != null) lock.setActive(!isInPictureInPictureMode());
         if (mac && panel != null) panel.reloadMacPrefs();
         if (mac && macControls != null) {
             macControls.reloadPrefs();
@@ -621,6 +626,7 @@ public final class MainActivity extends Activity {
         if (decor != null) decor.removeCallbacks(reapplyImmersive);
         pendingQuickActions = false;
         if (quickActions != null) quickActions.setActive(false);
+        if (lock != null) lock.setActive(false);
         super.onPause();
     }
 
@@ -667,8 +673,10 @@ public final class MainActivity extends Activity {
                 pendingQuickActions = false;
                 quickActions.show();
             }
+            if (lock != null) lock.update();  // Android's pinning prompt answered
             applyImmersiveMode();
         } else {
+            if (lock != null) lock.onFocusLost();
             returnKey.cancel();
             if (macControls != null) scheduleModifierRelease();
             if (decor != null) decor.removeCallbacks(reapplyImmersive);

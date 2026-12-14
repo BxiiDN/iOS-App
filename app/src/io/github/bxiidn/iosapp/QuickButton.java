@@ -17,7 +17,7 @@ import android.widget.ImageButton;
 /** Only the button takes touches. The rest of this layer lets them reach the panel. */
 final class QuickButton extends FrameLayout {
     static final String ENABLED = "quick-actions-button";
-    private static final String RIGHT = "quick-actions-right", HEIGHT = "quick-actions-height";
+    private final String rightKey, heightKey;
     private final SharedPreferences prefs;
     private final ImageButton button;
     private final int margin, slop;
@@ -25,24 +25,44 @@ final class QuickButton extends FrameLayout {
     private float height, downX, downY;
     private int startX, startY, x, y;
 
+    private final Runnable home;
+
     QuickButton(Context context, SharedPreferences prefs, Drawable background, Runnable show, Runnable home) {
+        this(context, prefs, "quick-actions", true, .55f, R.drawable.nav_assist,
+                context.getString(R.string.nav_title), background, show, home);
+    }
+
+    /**
+     * A button of its own: where it was left is kept under keys of {@code key}'s, its icon and
+     * label are given, and with no {@code home} a hold does nothing but a long press would.
+     */
+    QuickButton(Context context, SharedPreferences prefs, String key, boolean rightByDefault, float heightByDefault,
+            int icon, String label, Drawable background, Runnable show, Runnable home) {
         super(context);
         this.prefs = prefs;
-        right = prefs.getBoolean(RIGHT, true);
-        height = prefs.getFloat(HEIGHT, .55f);
+        this.home = home;
+        rightKey = key + "-right";
+        heightKey = key + "-height";
+        right = prefs.getBoolean(rightKey, rightByDefault);
+        height = prefs.getFloat(heightKey, heightByDefault);
         float density = getResources().getDisplayMetrics().density;
         margin = Math.round(12 * density);
         slop = ViewConfiguration.get(context).getScaledTouchSlop();
         button = new ImageButton(context);
         button.setBackground(background);
-        button.setImageResource(R.drawable.nav_assist);
+        button.setImageResource(icon);
         button.setScaleType(ImageButton.ScaleType.CENTER);
-        button.setContentDescription(context.getString(R.string.nav_title));
+        button.setContentDescription(label);
         button.setOnClickListener(v -> show.run());
-        button.setOnLongClickListener(v -> { home.run(); return true; });
+        if (home != null) button.setOnLongClickListener(v -> { home.run(); return true; });
         button.setOnTouchListener(this::touch);
         int size = Math.round(48 * density);
         addView(button, size, size);
+    }
+
+    void setIcon(int icon, String label) {
+        button.setImageResource(icon);
+        button.setContentDescription(label);
     }
 
     void attach(ViewGroup parent) {
@@ -107,7 +127,7 @@ final class QuickButton extends FrameLayout {
         int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
             v.removeCallbacks(hold);
-            v.postDelayed(hold, ViewConfiguration.getLongPressTimeout());
+            if (home != null) v.postDelayed(hold, ViewConfiguration.getLongPressTimeout());
             tracking = true;
             dragging = false;
             downX = event.getRawX();
@@ -141,7 +161,7 @@ final class QuickButton extends FrameLayout {
             dragging = false;
             if (travelX() > 0) right = x >= travelX() / 2f;
             if (travelY() > 0) height = (float)y / travelY();
-            prefs.edit().putBoolean(RIGHT, right).putFloat(HEIGHT, height).apply();
+            prefs.edit().putBoolean(rightKey, right).putFloat(heightKey, height).apply();
         }
         requestLayout();
         return true;

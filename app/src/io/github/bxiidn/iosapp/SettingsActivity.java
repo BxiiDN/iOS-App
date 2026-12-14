@@ -310,6 +310,16 @@ public final class SettingsActivity extends Activity {
                         button.post(this::render);
                     });
         }
+        if (Device.current(this) == Device.PHONE || Device.current(this) == Device.PAD) {
+            // IosLock: a padlock over iOS that has Android pin it, so its gestures stay in iOS.
+            android.content.SharedPreferences prefs = getSharedPreferences(IosLock.PREFS, MODE_PRIVATE);
+            LinearLayout locking = group(null);
+            ui.switchRow(locking, getString(R.string.lock_button),
+                    Device.current(this).words(getString(R.string.lock_button_detail)).toString(),
+                    IosLock.buttonShown(this),
+                    (button, checked) -> prefs.edit().putBoolean(IosLock.BUTTON, checked).apply());
+            ui.footer(locking, Device.current(this).words(getString(R.string.lock_button_help)));
+        }
         g = group(getString(R.string.panel_brightness));
         android.widget.SeekBar brightness = new android.widget.SeekBar(this);
         android.widget.Switch follow = WindowBrightness.controls(this, null, brightness);

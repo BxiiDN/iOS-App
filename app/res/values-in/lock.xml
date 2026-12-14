@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="lock_lock">Kunci iOS di layar</string>
+    <string name="lock_unlock">Buka kunci</string>
+    <string name="lock_unlock_title">Buka kunci iOS?</string>
+    <string name="lock_unlock_text">Gestur Android (Home dari bawah, Terbaru, panel notifikasi) berfungsi lagi dan bisa keluar dari iOS. Ketuk gembok lagi untuk mengunci.</string>
+    <string name="lock_unavailable">Android tidak mengunci aplikasi. Nyalakan Sematkan aplikasi di pengaturan Android (Keamanan atau Privasi, lalu Sematkan aplikasi, kadang bernama Penyematan layar) lalu ketuk gembok lagi.</string>
+    <string name="lock_button">Tombol kunci</string>
+    <string name="lock_button_detail">Gembok yang bisa digeser di tepi layar. Diketuk, Android menyematkan iOS di layar, jadi gestur dari pojok dan dari bawah tetap di iOS. Ketuk lagi untuk membuka kunci.</string>
+    <string name="lock_button_help">Kuncinya memakai Sematkan aplikasi milik Android: Android bertanya sekali apakah mau menyematkan. Saat terkunci, Home, Terbaru dan panel notifikasi tidak keluar dari iOS, dan gestur kembali dari tepi tetap di iOS. Untuk membuka, ketuk gembok, atau pakai cara Android sendiri (usap ke atas lalu tahan, atau tahan Kembali dan Ringkasan). Selama terkunci, gembok tetap tampil walau sakelar ini mati.</string>
+</resources>
