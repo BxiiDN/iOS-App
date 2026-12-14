@@ -307,4 +307,6 @@
     <string name="ipa_too_new">%1$s needs iOS %2$s; the runtime has iOS %3$s.</string>
     <string name="ipa_check_invalid">%1$s cannot be installed: %2$s.</string>
     <string name="ipa_ipad_only">%1$s is made for iPad only; it may not open on the iPhone runtime.</string>
+    <string name="launcher_install_folder">Install an .app folder</string>
+    <string name="launcher_install_folder_detail">Pick a folder named Name.app (an unpacked app bundle). It is checked and installed like an IPA.</string>
 </resources>

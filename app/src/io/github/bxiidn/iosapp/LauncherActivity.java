@@ -47,7 +47,7 @@ import java.util.concurrent.Executors;
  * too.
  */
 public final class LauncherActivity extends Activity {
-    private static final int PICK_BACKUP_TARGET = 0x4250, PICK_RESTORE_SOURCE = 0x5253;
+    private static final int PICK_BACKUP_TARGET = 0x4250, PICK_RESTORE_SOURCE = 0x5253, PICK_APP_FOLDER = 0x4146;
 
     private Ui ui;
     private LinearLayout body;
@@ -184,6 +184,8 @@ public final class LauncherActivity extends Activity {
         }
 
         LinearLayout more = ui.card(body, getString(R.string.launcher_section_more));
+        ui.row(more, getString(R.string.launcher_install_folder), getString(R.string.launcher_install_folder_detail),
+                v -> pickAppFolder());
         ui.row(more, getString(R.string.launcher_apple_account), getString(R.string.launcher_apple_account_detail),
                 v -> IosApps.open(this, IosApps.APPLE_ACCOUNT));
         ui.row(more, getString(R.string.launcher_refresh), null, v -> worker.execute(() -> {
@@ -354,11 +356,33 @@ public final class LauncherActivity extends Activity {
         startActivityForResult(pick, PICK_RESTORE_SOURCE);
     }
 
+    /** A .app folder (Storage Access Framework tree): installed as an IPA would be (Installer). */
+    private void pickAppFolder() {
+        try {
+            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), PICK_APP_FOLDER);
+        } catch (android.content.ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.ipa_no_picker, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void installAppFolder(Uri tree) {
+        Intent i = new Intent(this, MainActivity.class)
+                .setAction(Installer.ACTION)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                        | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        i.setClipData(android.content.ClipData.newRawUri(null, tree));
+        startActivity(i);
+    }
+
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         InstallActivity.picked(this, request, result, data);
         if (result != RESULT_OK || data == null || data.getData() == null) return;
+        if (request == PICK_APP_FOLDER) {
+            installAppFolder(data.getData());
+            return;
+        }
         IosApps.App a = pendingApp != null ? IosApps.find(this, pendingApp) : null;
         if (a == null) return;
         Uri uri = data.getData();

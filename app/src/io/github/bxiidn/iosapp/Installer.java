@@ -123,7 +123,9 @@ final class Installer {
             store.save(job, "unpacking", "");
             if (!part.mkdir()) throw new IOException("Cannot create staging directory");
             staging = part;
-            int found = unpack(c, uri, part, store, job);
+            int found = android.provider.DocumentsContract.isTreeUri(uri)
+                    ? copyAppFolder(c, uri, part, store, job)  // a .app folder (LauncherActivity)
+                    : unpack(c, uri, part, store, job);
             String refused = found == 0 ? inspect(c, part, job) : null;
             if (found != 0) {
                 failure = c.getString(found < 0 ? R.string.ipa_not_zip : R.string.ipa_no_payload, job.name);
@@ -196,6 +198,62 @@ final class Installer {
                 if (info.iPadOnly()) toast(c, c.getString(R.string.ipa_ipad_only, info.name));
                 return null;
         }
+    }
+
+    /**
+     * A .app folder the user picked (Storage Access Framework tree) into `to` as
+     * Payload/NAME.app, as an IPA would unpack. 0: done; 1: the folder is not a .app.
+     */
+    private static int copyAppFolder(Context c, Uri tree, File to, InstallJobs store, InstallJobs.Job job) throws IOException {
+        String rootId = android.provider.DocumentsContract.getTreeDocumentId(tree);
+        Uri root = android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, rootId);
+        String name = displayName(c, root);
+        if (name == null || !name.endsWith(".app") || !safeName(name)) return 1;
+        IpaSpace space = new IpaSpace(to::getUsableSpace);
+        File app = new File(new File(to, "Payload"), name);
+        if (!app.mkdirs()) throw new IOException("Cannot create " + app);
+        copyTree(c, tree, rootId, app, store, job, space, 0);
+        space.check(0);
+        return 0;
+    }
+
+    private static boolean safeName(String n) {
+        return !n.isEmpty() && !n.equals(".") && !n.equals("..") && n.indexOf('/') < 0 && n.indexOf('\0') < 0;
+    }
+
+    private static void copyTree(Context c, Uri tree, String docId, File dir, InstallJobs store, InstallJobs.Job job,
+                                 IpaSpace space, int depth) throws IOException {
+        if (depth > 64) throw new IOException("folder too deep");
+        Uri children = android.provider.DocumentsContract.buildChildDocumentsUriUsingTree(tree, docId);
+        String[] cols = {android.provider.DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                android.provider.DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                android.provider.DocumentsContract.Document.COLUMN_MIME_TYPE};
+        byte[] buf = new byte[1 << 16];
+        try (Cursor cur = c.getContentResolver().query(children, cols, null, null, null)) {
+            if (cur == null) throw new IOException("cannot list " + dir.getName());
+            while (cur.moveToNext()) {
+                String id = cur.getString(0), name = cur.getString(1), mime = cur.getString(2);
+                if (name == null || !safeName(name)) continue;
+                File f = new File(dir, name);
+                space.entry();
+                if (android.provider.DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
+                    if (!f.isDirectory() && !f.mkdirs()) throw new IOException("Cannot create " + f);
+                    copyTree(c, tree, id, f, store, job, space, depth + 1);
+                    continue;
+                }
+                Uri doc = android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, id);
+                try (InputStream in = c.getContentResolver().openInputStream(doc);
+                     OutputStream out = new FileOutputStream(f)) {
+                    if (in == null) throw new IOException("cannot read " + name);
+                    for (int n; (n = in.read(buf)) > 0; ) {
+                        space.beforeWrite(n);
+                        out.write(buf, 0, n);
+                        job.bytes += n;
+                    }
+                }
+            }
+        }
+        store.save(job, "unpacking", "");
     }
 
     /** Payload/ of the IPA into `to`. 0: done; -1: not a ZIP archive; 1: no Payload/ in it. */

@@ -49,4 +49,6 @@
     <string name="ipa_too_new">%1$s butuh iOS %2$s; runtime memakai iOS %3$s.</string>
     <string name="ipa_check_invalid">%1$s tidak bisa diinstal: %2$s.</string>
     <string name="ipa_ipad_only">%1$s hanya untuk iPad; mungkin tidak terbuka di runtime iPhone.</string>
+    <string name="launcher_install_folder">Instal folder .app</string>
+    <string name="launcher_install_folder_detail">Pilih folder bernama Nama.app (bundel aplikasi yang sudah diekstrak). Dicek dan diinstal seperti IPA.</string>
 </resources>

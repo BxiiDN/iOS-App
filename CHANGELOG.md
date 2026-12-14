@@ -1,0 +1,37 @@
+# Changelog
+
+iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
+`6f9b268`, iDroid v0.7.1 and later `main`).
+
+## [0.1.0] - 2026-12-14
+
+First release of iOS App, a fork of iDroid (GPL-3.0-or-later) with an Android launcher for
+iPhone apps. Pre-release: built and unit tested in CI, not yet verified on a physical device
+(see COMPATIBILITY.md).
+
+### Added
+- **Launcher** (`LauncherActivity`): the iPhone apps installed in iOS as an Android grid with
+  their icons; tapping one boots iOS in the background if needed and opens the app directly,
+  without the Home Screen.
+- **Per-app menu**: details (bundle ID, version, minimum iOS, architectures, data size), Add to
+  Home screen (pinned shortcut), Back up data / Restore data (ZIP with iOS ownership kept),
+  Update, Uninstall.
+- **IPA check before install** (`IpaInfo`): Info.plist (binary/XML) and Mach-O reading;
+  FairPlay-encrypted, 32-bit-only and too-new apps are refused with the reason. No DRM is
+  removed.
+- **`.app` folder install**: pick an unpacked `Name.app` folder; it is checked and installed like an IPA.
+- **Guest launcher bridge** in the installer daemon: app catalog with icons, open by bundle ID,
+  uninstall, Settings at the Apple Account pane.
+- **Diagnostics without credentials**: the logs ZIP removes passwords, tokens, cookies, session
+  IDs, Apple auth headers, bearer/JSON web tokens and e-mail addresses.
+- Indonesian translation of the launcher.
+- Docs: INSTALL, launcher architecture, compatibility matrix, Apple Account research.
+- CI: App check workflow (SDK compile + host tests); releases with SHA-256 and these notes.
+
+### Changed
+- Own name (iOS App), package (`io.github.bxiidn.iosapp`), icon and boot animation, as
+  iDroid's TRADEMARKS.md asks of a fork. Updates are checked against BxiiDN/iOS-App.
+- Release signing uses the project's permanent key from repository secrets.
+
+### Removed
+- iDroid's website, Docker image publishing and issue/PR bots.
