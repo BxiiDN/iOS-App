@@ -75,7 +75,8 @@ web tokens and e-mail addresses (`Redact.java`, tested by `tests/host/RedactTest
 ## Building
 
 Everything is built by GitHub Actions (`.github/workflows/apk.yml`, a macOS runner with
-Xcode 27 for the parts that run inside iOS, plus the Android NDK). A tag `v*` publishes the APK,
+Xcode 27 for the parts that run inside iOS, plus the Android NDK). Pushing a branch
+`release/vX.Y.Z` (or a tag `vX.Y.Z`) publishes the APK as version X.Y.Z,
 its SHA-256 and the tag's CHANGELOG section to GitHub Releases, signed with the project's
 permanent key so updates install without uninstalling. Local builds: [docs/building.md](docs/building.md).
 
