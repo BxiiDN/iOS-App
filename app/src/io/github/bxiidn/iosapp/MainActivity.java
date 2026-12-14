@@ -73,6 +73,18 @@ public final class MainActivity extends Activity {
         return all;
     }
 
+    /**
+     * An iPhone, a watch, and an iPad kept in its own shape stay portrait. An iPad filling the
+     * screen (PanelView.fillsScreen) follows the tablet instead: on a tablet the system honours
+     * a portrait request by boxing the window in (HyperOS on the Xiaomi Pad 6 leaves a blurred
+     * strip at the side), and the panel, turned in a landscape window, fills the whole screen.
+     */
+    private void applyPanelOrientation(Device device) {
+        boolean follow = device == Device.PAD && PanelView.fillsScreen(this);
+        setRequestedOrientation(follow ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+    }
+
     private void syncMacDisplay() {
         if (!mac) return;
         int displayId = MacExternalDisplay.activityDisplayId(this);
@@ -140,7 +152,7 @@ public final class MainActivity extends Activity {
         if (mac) {
             syncMacDisplay();
         } else {
-            setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+            applyPanelOrientation(device);
         }
         panel = new PanelView(this);
         link = new PanelLink(panel, this);
@@ -516,6 +528,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (!mac) applyPanelOrientation(Device.current(this));  // Settings may have changed "Fill the screen"
         resumed = true;
         syncMacDisplay();
         if (quickActions != null) quickActions.setActive(!isInPictureInPictureMode());

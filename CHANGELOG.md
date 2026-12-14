@@ -3,6 +3,16 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.1.4] - 2026-12-14
+
+### Fixed
+- **iPadOS fullscreen landscape on the Xiaomi Pad 6.** iOS App targets SDK 33, so HyperOS still
+  honoured the iOS screen's portrait request and boxed the window in (a blurred strip at the side,
+  seen from the boot animation on); 0.1.3's turned panel only filled that box. With Fill the
+  screen on, the iPad's screen now follows the tablet's orientation (and Android's rotation lock)
+  instead of asking for portrait, so its window is the whole display and the turned, stretched
+  panel fills it. iPhone and watch screens stay portrait as before.
+
 ## [0.1.3] - 2026-12-14
 
 ### Fixed
