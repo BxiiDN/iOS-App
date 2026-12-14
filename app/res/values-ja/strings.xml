@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
-    <string name="app_name" translatable="false">iOS App</string>
     <!-- The panel, while iOS is not on it yet. -->
     <string name="status_first_boot">iOS を初回起動しています</string>
     <string name="status_first_boot_detail">約 1 分かかります。次回以降はより速く起動します。</string>
