@@ -1,0 +1,16 @@
+{
+  "fill": { "solid": "extended-srgb:1.000,1.000,1.000,1.000" },
+  "fill-specializations": [
+    { "appearance": "dark", "value": { "solid": "extended-srgb:0.000,0.000,0.000,1.000" } }
+  ],
+  "groups": [{
+    "layers": [{ "image-name": "Grid.svg", "name": "App tiles" }],
+    "specular": false,
+    "translucency": { "enabled": false, "value": 0 }
+  }, {
+    "layers": [{ "image-name": "Tile.svg", "name": "Tile" }],
+    "specular": false,
+    "translucency": { "enabled": false, "value": 0 }
+  }],
+  "supported-platforms": { "squares": ["iOS"] }
+}
