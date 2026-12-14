@@ -3,6 +3,26 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.2.0] - 2026-12-15
+
+### Changed
+- **Runtime updated to iDroid `main` of 2026-12-14** (73 commits after the fork point), with iOS
+  App's launcher, names, icon, signing and releases kept. From iDroid, among others:
+  - GPU: Vulkan `renderArea` narrowed to the scissor bounds and clears from UNDEFINED (c32a2e5);
+    inline passes begin at their first draw (506ceae); display swapchain images without
+    INPUT_ATTACHMENT (f8dfdc7); Turnip's WSI asks Android for the buffer modifier (cd2f0c6);
+    texture arrays bound again after a write on Qualcomm's driver (a1db47b); a surface keeps its
+    bulk attachments, so the Lock Screen clock shows over the wallpaper (2d4dee8, 0c3af75).
+  - **Landscape boot, rotation and respring orientation sync** on Android (f2adafd). This
+    replaces iOS App's own turned-panel code of 0.1.3/0.1.4; *Settings → Display → Fill the
+    screen* still stretches the iPad screen over the Xiaomi Pad 6's slightly different shape.
+  - Android Wi-Fi state and location bridged to iOS; Apple Pencil HID; IPA/TIPA install from the
+    iOS share sheet; many kernel, installer and firmware download fixes.
+  - The Turnip settings are grouped under *Advanced → Graphics*, with help text.
+
+### Fixed
+- The Install app's icon inside iOS is drawn from iOS App's logo.
+
 ## [0.1.5] - 2026-12-14
 
 ### Added
