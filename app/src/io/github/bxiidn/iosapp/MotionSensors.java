@@ -105,7 +105,22 @@ final class MotionSensors implements SensorEventListener {
         thread.quitSafely();
     }
 
+    /**
+     * A quarter turn more than the display's (PanelLink.setTurned): the panel is shown turned,
+     * so the sensors' axes, and the orientation iOS hears, are the panel's own.
+     */
+    private volatile int turn;
+
+    void setTurn(int quarter) {
+        turn = quarter;
+        refreshOrientation();
+    }
+
     private int displayRotation() {
+        return (screenRotation() + turn) % 4;
+    }
+
+    private int screenRotation() {
         Display d = null;
         if (Build.VERSION.SDK_INT >= 30) {
             try {
@@ -201,8 +216,9 @@ final class MotionSensors implements SensorEventListener {
     private final SensorEventListener orientation = new SensorEventListener() {
         @Override
         public void onSensorChanged(SensorEvent e) {
+            // Rotation locked: the way the panel is shown (portrait, or turned to landscape left).
             int now = Settings.System.getInt(resolver, Settings.System.ACCELEROMETER_ROTATION, 0) == 0
-                    ? 1 : MotionAxes.fromGravity(e.values, G, displayRotation(), held);
+                    ? (turn == MotionAxes.ROTATION_270 ? 3 : 1) : MotionAxes.fromGravity(e.values, G, displayRotation(), held);
             if (now == 0 || (now == held && !reportOrientation)) return;
             reportOrientation = false;
             held = now;

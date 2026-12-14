@@ -105,7 +105,32 @@ final class PanelLink {
      * A touch change that happened at `nanos` of the monotonic clock (a MotionEvent's time);
      * 0: now, as the server gets it.
      */
-    synchronized void touch(long nanos, int finger, int phase, float x, float y) {
+    /**
+     * The panel is shown turned a quarter (PanelView: an iPad's portrait panel filling a
+     * landscape window): what PanelView sends is where it is on the screen, from 0 to 1, and
+     * becomes where it is on the panel here; the motion sensors turn with it, so iPadOS hears
+     * it is held in landscape and lays itself out that way.
+     */
+    private volatile boolean turned;
+
+    void setTurned(boolean on) {
+        if (turned == on) return;
+        turned = on;
+        MotionSensors ms = sensors;
+        if (ms != null) ms.setTurn(on ? MotionAxes.ROTATION_270 : MotionAxes.ROTATION_0);
+    }
+
+    /** The screen's (x, y), 0..1, on the panel: turned a quarter counter-clockwise, its right edge up. */
+    private float panelX(float x, float y) {
+        return turned ? 1f - y : x;
+    }
+
+    private float panelY(float x, float y) {
+        return turned ? x : y;
+    }
+
+    synchronized void touch(long nanos, int finger, int phase, float sx, float sy) {
+        float x = panelX(sx, sy), y = panelY(sx, sy);
         // iOS can miss the first orientation during startup. Without a fresh sample,
         // AssistiveTouch can wait for the phone to turn before opening its menu.
         if (firstTouch && phase == DOWN) {
@@ -120,7 +145,10 @@ final class PanelLink {
     }
 
     /** Pointer movement (relative pixels, or normalized 0..1 with POINTER_ABSOLUTE) and button mask. */
-    synchronized void pointer(long nanos, int buttons, int flags, float x, float y) {
+    synchronized void pointer(long nanos, int buttons, int flags, float sx, float sy) {
+        // Absolute positions are the screen's; relative ones (a Mac's) are moves, never turned.
+        boolean absolute = (flags & POINTER_ABSOLUTE) != 0;
+        float x = absolute ? panelX(sx, sy) : sx, y = absolute ? panelY(sx, sy) : sy;
         time(nanos);
         send(packet(POINTER).putInt(buttons).putInt(flags).putFloat(x).putFloat(y));
     }

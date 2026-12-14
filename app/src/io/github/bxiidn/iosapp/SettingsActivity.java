@@ -228,6 +228,18 @@ public final class SettingsActivity extends Activity {
             // The default is worth knowing only while these still are; a choice just made says what it takes.
             ui.footer(screen, hint != null ? hint : getString(R.string.display_next_boot));
         }
+        if (Device.current(this) == Device.PAD) {
+            // PanelView: the iPad's panel turned and stretched to fill a tablet's screen.
+            android.content.SharedPreferences prefs = getSharedPreferences(PanelView.FILL_PREFS, MODE_PRIVATE);
+            boolean on = PanelView.fillsScreen(this);
+            LinearLayout screen = group(getString(R.string.pad_display));
+            ui.switchRow(screen, getString(R.string.pad_fill),
+                    getString(on ? R.string.pad_fill_on : R.string.pad_fill_off), on,
+                    (button, checked) -> {
+                        prefs.edit().putBoolean(PanelView.FILL, checked).apply();
+                        button.post(this::render);
+                    });
+        }
         g = group(getString(R.string.panel_brightness));
         android.widget.SeekBar brightness = new android.widget.SeekBar(this);
         android.widget.Switch follow = WindowBrightness.controls(this, null, brightness);

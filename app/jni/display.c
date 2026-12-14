@@ -65,6 +65,7 @@ static ASurfaceControl* g_parent;    // what the layer lies on
 static int g_parent_owned;           // g_parent is ours (a window host layer), not the view's
 static struct Layer* g_layer;
 static int g_left, g_top, g_width, g_height;  // the panel's rectangle on the surface
+static int32_t g_transform = ANATIVEWINDOW_TRANSFORM_IDENTITY;  // guarded by g_lock: the panel turned (setPanel)
 static int g_shown = 1;                       // the panel is on
 static float g_alpha = 0;                     // how much the layer shows (Java's boot animation is under it)
 static int64_t g_frames;                      // frames the host has sent, all told
@@ -424,7 +425,7 @@ static void apply(AHardwareBuffer* buffer, uint32_t width, uint32_t height, int 
     ARect source = {0, 0, (int32_t)width, (int32_t)height};
     ARect dest = {g_left, g_top, g_left + g_width, g_top + g_height};
     if (g_width > 0 && g_height > 0)
-      ASurfaceTransaction_setGeometry(t, g_layer->control, &source, &dest, ANATIVEWINDOW_TRANSFORM_IDENTITY);
+      ASurfaceTransaction_setGeometry(t, g_layer->control, &source, &dest, g_transform);
     g_on_screen = 1;
     g_on_screen_seq = seq;
     if (width != g_frame_width || height != g_frame_height) g_size_changed = 1;
@@ -828,13 +829,16 @@ JNIEXPORT void JNICALL Java_io_github_bxiidn_iosapp_DisplayLink_setFrameRate(JNI
   pthread_mutex_unlock(&g_lock);
 }
 
-// The panel's rectangle on the surface, in its pixels, and whether the panel is on.
+// The panel's rectangle on the surface, in its pixels, whether the panel is on, and how its
+// pictures are turned into the rectangle (ANATIVEWINDOW_TRANSFORM_*: an iPad's portrait panel
+// turned a quarter to fill a landscape window, PanelView.turned).
 JNIEXPORT void JNICALL Java_io_github_bxiidn_iosapp_DisplayLink_setPanel(JNIEnv* env, jclass cls, jint left, jint top,
-                                                                   jint width, jint height, jboolean on) {
+                                                                   jint width, jint height, jboolean on, jint transform) {
   (void)env;
   (void)cls;
   pthread_mutex_lock(&g_lock);
   g_left = left, g_top = top, g_width = width, g_height = height;
+  g_transform = transform;
   g_shown = on;
   if (!on) pace(0, 0);
   if (g_layer) {
@@ -842,7 +846,7 @@ JNIEXPORT void JNICALL Java_io_github_bxiidn_iosapp_DisplayLink_setPanel(JNIEnv*
     if (g_on_screen && g_width > 0 && g_height > 0) {
       ARect source = {0, 0, (int32_t)g_frame_width, (int32_t)g_frame_height};
       ARect dest = {g_left, g_top, g_left + g_width, g_top + g_height};
-      ASurfaceTransaction_setGeometry(t, g_layer->control, &source, &dest, ANATIVEWINDOW_TRANSFORM_IDENTITY);
+      ASurfaceTransaction_setGeometry(t, g_layer->control, &source, &dest, g_transform);
     }
     set_shown(t);
     ASurfaceTransaction_apply(t);

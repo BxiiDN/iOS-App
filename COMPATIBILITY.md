@@ -18,7 +18,8 @@ Last updated: 2026-12-14 (v0.1.0).
 | iOS 27.2.1 (24B156) user space for iPhone14,7, booting to the Home Screen | UPSTREAM | iDroid v0.7.x; see KNOWN-ISSUES.md |
 | ikernel host tests, fwprep tests, ABI tests against real XNU records | VERIFIED | `.github/workflows/test.yml` on every push |
 | GPU rendering, Adreno 7xx/8xx | UPSTREAM | KNOWN-ISSUES.md "GPU" |
-| GPU rendering, Adreno 650 (Xiaomi Pad 6) | UNTESTED | Not listed upstream; Turnip supports a650. CPU rendering is the fallback. |
+| GPU rendering, Adreno 650 (Xiaomi Pad 6) | VERIFIED | User's diagnostics 2026-12-14 (v0.1.1, iPadOS 27.2.1): Qualcomm's driver is refused (Vulkan 1.1.128, below metal2vulkan's 1.3 floor), the bundled Turnip (`libvulkan_freedreno.so`) takes the device, backboardd and SpringBoard draw through Metal→Vulkan. Android's performance-hint service on that ROM refuses every session (no CPU boost hint; nothing iOS App can change). Turnip GPU Mode (Settings) defaults to Safe (No UBWC); UBWC On is untested on a650. |
+| iPadOS filling a landscape tablet (turned panel, stretch) | UNTESTED | v0.1.3: Settings → Display → Fill the screen (on by default) |
 | Xiaomi Pad 6 (SM8250, Kryo 585 with LSE, 8 GB): device check | VERIFIED | User's screenshots 2026-12-14: Linux 4.19.325 passes, 8 GB, storage passes; jscvt/paca/pacg/sha3 absent from the ARMv8.2 cores and provided by iOS App (shown green with that note from v0.1.2). |
 | Xiaomi Pad 6: iOS 27.2.1 (iPhone 14) boots | VERIFIED | User's screenshot 2026-12-14: Settings shows "iOS 27.2.1 · running now" (v0.1.0). |
 

@@ -310,4 +310,8 @@
     <string name="ipa_ipad_only">%1$s is made for iPad only; it may not open on the iPhone runtime.</string>
     <string name="launcher_install_folder">Install an .app folder</string>
     <string name="launcher_install_folder_detail">Pick a folder named Name.app (an unpacked app bundle). It is checked and installed like an IPA.</string>
+    <string name="pad_display">Display</string>
+    <string name="pad_fill">Fill the screen</string>
+    <string name="pad_fill_on">iPadOS turns with the tablet and fills the screen, stretched where the shapes nearly match. Applies when you return to iPadOS.</string>
+    <string name="pad_fill_off">iPadOS keeps the iPad\'s own shape, upright, with black at the sides on a landscape screen.</string>
 </resources>

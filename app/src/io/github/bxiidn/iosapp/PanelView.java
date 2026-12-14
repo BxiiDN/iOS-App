@@ -98,6 +98,25 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
      * and a watch has its case: neither has this.
      */
     private final ZoomButton zoomButton;  // iPad only
+
+    // ---- an iPad's panel filling the screen ----
+    //
+    // On a tablet Android 16 and later keep the window the shape the tablet is held in, however
+    // the app asks (large screens ignore orientation requests). An iPad's panel is portrait: in
+    // a landscape window it was a narrow picture with black on both sides. With "fill the
+    // screen" (on by default) it is turned a quarter instead, its right edge up, and iPadOS,
+    // hearing from the sensors that it is held that way (PanelLink.setTurned), lays itself out
+    // in landscape; and where the panel's shape and the screen's are within FILL_SLACK of each
+    // other (the Xiaomi Pad 6's 16:10 against the iPad mini's 1488x2266, 5%) it is stretched to
+    // the edges.
+    static final String FILL_PREFS = "pad-display", FILL = "fill";
+    private static final float FILL_SLACK = 0.10f;
+    private volatile boolean turned;  // the panel is shown a quarter turned (main thread writes)
+    private final android.graphics.Matrix turnMatrix = new android.graphics.Matrix();  // under lock
+
+    static boolean fillsScreen(Context c) {
+        return c.getSharedPreferences(FILL_PREFS, Context.MODE_PRIVATE).getBoolean(FILL, true);
+    }
     private static final float ZOOM_MOST = 4f, ZOOM_BUTTON_DP = 44f, ZOOM_BUTTON_MARGIN_DP = 14f;
     private boolean zoomTakes = true;  // main thread: two fingers are the view's, not iPadOS's
     private float zoom = 1f;           // guarded by lock
@@ -274,6 +293,7 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
 
     void setLink(PanelLink link) {
         synchronized (lock) { this.link = link; }
+        if (link != null) link.setTurned(turned);
         onConnection(link, false);
     }
 
@@ -468,6 +488,19 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
                 hostSize = 0;
             }
         }
+        boolean fill = zoomButton != null && fillsScreen(getContext());
+        boolean turn = fill && aspect > 0f && aspect < 1f && width > height;
+        if (turn) {  // the panel's height across the screen
+            aspect = 1f / aspect;
+            int swap = panelWidth;
+            panelWidth = panelHeight;
+            panelHeight = swap;
+        }
+        if (turn != turned) {
+            turned = turn;
+            PanelLink l = link;
+            if (l != null) l.setTurned(turn);
+        }
         float w = Math.min(width, height * aspect), h;
         if (watch) {
             w *= WATCH_FILL;
@@ -476,6 +509,11 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
             if (w >= 2 * panelWidth) w = (float) Math.floor(w / panelWidth) * panelWidth;
         }
         h = w / aspect;
+        if (fill && !watch && width > 0 && height > 0
+                && Math.abs((float) width / height - aspect) / aspect <= FILL_SLACK) {
+            w = width;  // to the edges: the two shapes are nearly one
+            h = height;
+        }
         pixelScale = panelWidth > 0 ? w / panelWidth : 0;
         laidOutSize = hostSize;  // 0 where the rectangle is not made for the host's pictures
         float left = (width - w) / 2, top = (height - h) / 2;
@@ -579,7 +617,8 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
         // A failure keeps the layer hidden here too: a relayout or a power update must not
         // bring it back over the reason.
         DisplayLink.alpha(this, failed ? 0 : alpha);
-        DisplayLink.panel(this, l, t, w, h, panelOn);
+        DisplayLink.panel(this, l, t, w, h, panelOn,
+                turned ? DisplayLink.TRANSFORM_ROTATE_270 : DisplayLink.TRANSFORM_IDENTITY);
     }
 
     private void draw() {
@@ -627,7 +666,19 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
                             // The frames the link brings are under the animation, which fades off them;
                             // the GPU's layer is over it and fades in instead (placeLayer), the animation
                             // whole under it.
-                            if (frame != null && panelOn && shown > 0) c.drawBitmap(frame, null, screen, bitmapPaint);
+                            if (frame != null && panelOn && shown > 0) {
+                                if (turned) {
+                                    // A quarter counter-clockwise, its right edge up, into the rectangle.
+                                    float fw = frame.getWidth(), fh = frame.getHeight();
+                                    turnMatrix.setRotate(-90f);
+                                    turnMatrix.postTranslate(0f, fw);
+                                    turnMatrix.postScale(screen.width() / fh, screen.height() / fw);
+                                    turnMatrix.postTranslate(screen.left, screen.top);
+                                    c.drawBitmap(frame, turnMatrix, bitmapPaint);
+                                } else {
+                                    c.drawBitmap(frame, null, screen, bitmapPaint);
+                                }
+                            }
                             if (splashStart != 0) drawSplash(c, splashTime(now), frame != null ? 1 - shown : 1);
                         }
                         c.restore();

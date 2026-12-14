@@ -3,6 +3,22 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.1.3] - 2026-12-14
+
+### Fixed
+- **iPadOS fills the tablet's screen (Xiaomi Pad 6).** Android 16 and later keep an app's window
+  in the shape a tablet is held, whatever the app asks, so the iPad's portrait panel showed as a
+  narrow picture with black at both sides in landscape. Now, in a landscape window, the panel is
+  turned a quarter and iPadOS is told by the motion sensors that it is held in landscape, so it
+  lays itself out that way; touches, the pointer and the sensors are turned with it. Where the
+  panel's shape and the screen's are within 10% (the Pad 6's 16:10 against the iPad mini's
+  1488x2266) the picture is stretched to the edges, in landscape and in portrait.
+  Settings → Display → **Fill the screen** turns this off.
+
+### Notes
+- GPU on the Xiaomi Pad 6: hardware rendering is on, through the bundled Turnip driver (the
+  device's own Qualcomm driver offers only Vulkan 1.1). See COMPATIBILITY.md.
+
 ## [0.1.2] - 2026-12-14
 
 ### Changed

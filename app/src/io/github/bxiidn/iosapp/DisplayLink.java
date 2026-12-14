@@ -53,7 +53,15 @@ final class DisplayLink {
 
     /** The panel's rectangle on that surface, and whether the panel is on. */
     static synchronized void panel(PanelView view, int left, int top, int width, int height, boolean on) {
-        if (view == owner) setPanel(left, top, width, height, on);
+        panel(view, left, top, width, height, on, TRANSFORM_IDENTITY);
+    }
+
+    /** ANATIVEWINDOW_TRANSFORM_*: how the pictures are turned into the rectangle. */
+    static final int TRANSFORM_IDENTITY = 0, TRANSFORM_ROTATE_270 = 7;
+
+    /** As above, the pictures turned by `transform` (an iPad's portrait panel in a landscape window). */
+    static synchronized void panel(PanelView view, int left, int top, int width, int height, boolean on, int transform) {
+        if (view == owner) setPanel(left, top, width, height, on, transform);
     }
 
     /** How much the layer shows, from 0 (hidden: what is under it shows) to 1. */
@@ -117,7 +125,7 @@ final class DisplayLink {
 
     private static native long frameSizeNative();
 
-    private static native void setPanel(int left, int top, int width, int height, boolean on);
+    private static native void setPanel(int left, int top, int width, int height, boolean on, int transform);
 
     private DisplayLink() {}
 }
