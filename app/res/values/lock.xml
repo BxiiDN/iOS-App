@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="lock_lock">Lock iOS on the screen</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_unlock_title">Unlock iOS?</string>
+    <string name="lock_unlock_text">Android\'s gestures (Home from the bottom, Recents, the notification shade) work again and can leave iOS. Tap the padlock again to lock.</string>
+    <string name="lock_unavailable">Android did not lock the app. Turn on App pinning in Android\'s settings (Security or Privacy, then App pinning, sometimes called Screen pinning) and tap the padlock again.</string>
+    <string name="lock_button">Lock button</string>
+    <string name="lock_button_detail">A padlock you can move along the edges. Tapped, Android pins iOS on the screen, so gestures from the corners and the bottom stay in iOS. Tap it again to unlock.</string>
+    <string name="lock_button_help">The lock is Android\'s own app pinning: Android asks once whether to pin. Locked, Home, Recents and the notification shade do not leave iOS and a back from the edges stays in iOS. To unlock, tap the padlock, or use Android\'s own way out (swipe up and hold, or hold Back and Overview). While locked the padlock stays on the screen even with this switch off.</string>
+</resources>

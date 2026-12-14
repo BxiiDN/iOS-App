@@ -3,6 +3,16 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.2.1] - 2026-12-15
+
+### Added
+- **Lock iOS on the screen.** A padlock button over iOS (iPhone and iPad; move it along the
+  edges) has Android pin the app, so the swipe up from the bottom, Recents, the notification
+  shade and backs from the left and right edges no longer leave iOS. Tap the padlock again to
+  unlock (it asks first); Android's own way out of a pinned app works too. It uses Android's app
+  pinning, so Android asks once whether to pin, and where pinning is turned off in Android's
+  settings the app says so. *Settings → Lock button* hides the padlock (it stays while locked).
+
 ## [0.2.0] - 2026-12-15
 
 ### Changed
