@@ -3,6 +3,16 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.1.1] - 2026-12-14
+
+### Fixed
+- **Tablet layout (Xiaomi Pad 6):** the setup guide and Settings were locked to portrait, so on a
+  landscape tablet Android showed them letterboxed in a narrow window with a blurred side, and
+  their 600 dp column cut the text off on the left. They now follow the tablet's orientation and
+  fill the whole screen; pages stretch to the screen's width.
+- The launcher's grid uses the whole width (up to 14 columns) with bigger icons on tablets, and
+  reflows when the tablet turns.
+
 ## [0.1.0] - 2026-12-14
 
 First release of iOS App, a fork of iDroid (GPL-3.0-or-later) with an Android launcher for

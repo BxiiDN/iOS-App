@@ -95,6 +95,12 @@ public final class LauncherActivity extends Activity {
     }
 
     @Override
+    public void onConfigurationChanged(android.content.res.Configuration config) {
+        super.onConfigurationChanged(config);
+        render();  // the grid's columns follow the new width
+    }
+
+    @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putString("pending", pendingApp);
@@ -208,7 +214,7 @@ public final class LauncherActivity extends Activity {
     /** The apps as an icon grid, as many columns as fit. */
     private void grid(List<IosApps.App> apps) {
         int width = getResources().getConfiguration().screenWidthDp;
-        int columns = Math.max(3, Math.min(8, (Math.min(width, 840) - 32) / 92));
+        int columns = Math.max(3, Math.min(14, (width - 32) / iconCell(width)));
         LinearLayout row = null;
         for (int i = 0; i < apps.size(); i++) {
             if (i % columns == 0) {
@@ -220,6 +226,15 @@ public final class LauncherActivity extends Activity {
         }
         for (int i = apps.size() % columns; i != 0 && i < columns; i++)
             row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+    }
+
+    /** A tablet's grid gets bigger icons: 62 dp on a phone, 76 dp from 840 dp of width. */
+    private static int iconSize(int widthDp) {
+        return widthDp >= 840 ? 76 : 62;
+    }
+
+    private static int iconCell(int widthDp) {
+        return iconSize(widthDp) + 34;
     }
 
     private View cell(IosApps.App a) {
@@ -243,7 +258,8 @@ public final class LauncherActivity extends Activity {
             icon.setBackground(shape);
         }
         icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        c.addView(icon, new LinearLayout.LayoutParams(ui.dp(62), ui.dp(62)));
+        int size = ui.dp(iconSize(getResources().getConfiguration().screenWidthDp));
+        c.addView(icon, new LinearLayout.LayoutParams(size, size));
         TextView name = new TextView(this);
         name.setText(a.label());
         name.setTextSize(12);

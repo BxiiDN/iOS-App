@@ -57,14 +57,14 @@ final class Ui {
     }
 
     /**
-     * Keeps a page's single column to a comfortable width on a large screen: a list stretched
-     * over a tablet reads worse than one with margins. Below that width nothing changes.
+     * A page's column fills the screen's width, on a phone as on a tablet held either way (the
+     * Xiaomi Pad 6's 2880x1800): rows stretch with it, and only the page's own padding stays at
+     * the sides. (iDroid capped the column at 600 dp, which a letterboxed portrait window on a
+     * landscape tablet cut off on the left.)
      */
     void column(LinearLayout body) {
-        if (a.getResources().getConfiguration().screenWidthDp <= 600) return;
-        android.widget.FrameLayout.LayoutParams p = new android.widget.FrameLayout.LayoutParams(dp(600),
-                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT);
-        p.gravity = Gravity.CENTER_HORIZONTAL;
+        android.widget.FrameLayout.LayoutParams p = new android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT);
         body.setLayoutParams(p);
     }
 
