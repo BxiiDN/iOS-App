@@ -3,6 +3,17 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.2.2] - 2026-12-15
+
+### Fixed
+- **iPadOS stuck on the loading circle and going back to the logo on the Xiaomi Pad 6**
+  (Adreno 650, Turnip). Since 0.2.0 Core Animation blends into its two-plane extended-range
+  surfaces (`RGB10A8_2P_XR10`) with `fixed_frag_lph_cph`; a GPU without ordered attachment reads
+  had that pipeline refused (`TwoPlaneBlend`), backboardd ended and iOS started over and over.
+  Two metal2vulkan patches from iDroid's open pull requests now draw those blends in the shader
+  on such devices, reading the destination in order between draws (iDroid #1812 and #1963, by
+  TangYuanqing and Xingjian; iDroid issues #2017 and #472).
+
 ## [0.2.1] - 2026-12-15
 
 ### Added
