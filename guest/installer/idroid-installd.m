@@ -59,6 +59,8 @@
 @property(readonly) NSURL* url;
 @end
 
+#import "launcher_bridge.h"
+
 // CFUserNotification is marked unavailable on iOS in the SDK's headers; iOS's CoreFoundation
 // has it (SpringBoard shows the alerts): the same symbol under a name of our own.
 extern SInt32 displayNotice(CFTimeInterval timeout, CFOptionFlags flags, CFURLRef iconURL,
@@ -88,6 +90,7 @@ static void watchHome(void) {
       NSLog(@"%s: %s", kHomeReady, strerror(errno));
     else
       NSLog(@"the Home Screen is up");
+    writeCatalog();  // LaunchServices answers now: the launcher's list of apps
   });
 }
 
@@ -420,6 +423,12 @@ static void scan(void) {
 // Only fixed actions and Settings pages are accepted.
 static void runAction(char command) {
   if (command == 'D') { checkNetwork(); return; }
+  // iOS App's launcher (launcher_bridge.h): open an app, uninstall one, list them again,
+  // the Apple Account pane.
+  if (command == 'O') { openRequested(); return; }
+  if (command == 'U') { uninstallRequested(); return; }
+  if (command == 'R') { writeCatalog(); return; }
+  if (command == 'P') { openAppleAccount(); return; }
   if (command == 'C' || command == 'N') {
     // SpringBoard presents these in the current interface orientation, without touching the app.
     static dispatch_once_t once;
@@ -514,8 +523,10 @@ int main(void) {
     // Read and write: there is always a writer (this), so a read waits instead of ending.
     int fd = open(wake.fileSystemRepresentation, O_RDWR | O_CLOEXEC);
     if (fd < 0) NSLog(@"%@: %s; looking every 10 s", wake, strerror(errno));
+    writeCatalog();  // what is installed already, for the launcher (again when the Home Screen is up)
     while (true) {
       scan();
+      writeCatalog();  // an install may have added or replaced an app
       char buf[64];
       if (fd < 0) sleep(10);
       else {

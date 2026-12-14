@@ -13,5 +13,10 @@
   <key>com.apple.private.MobileContainerManager.allowed</key><true/>
   <key>com.apple.lsapplicationworkspace.rebuildappdatabases</key><true/>
   <key>com.apple.private.coreservices.canmaplsdatabase</key><true/>
+  <!-- iOS App's launcher (launcher_bridge.h): open a user app by its identifier, uninstall one. -->
+  <key>com.apple.springboard.launchapplications</key><true/>
+  <key>com.apple.frontboard.launchapplications</key><true/>
+  <key>com.apple.private.mobileinstall.allowedSPI</key>
+  <array><string>Uninstall</string><string>Lookup</string></array>
 </dict>
 </plist>
