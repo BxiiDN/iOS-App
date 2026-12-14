@@ -381,6 +381,16 @@ final class Kernel {
         t.start();
     }
 
+    /**
+     * Is a system running: the one this process booted, or one an earlier process of the app
+     * booted that still serves the panel link? (A connection: not on the main thread.)
+     */
+    static boolean running(Context c) {
+        if (process != null && process.isAlive()) return true;
+        if (panelPort <= 0) panelPort = savedPort(c);
+        return panelAnswers();
+    }
+
     /** Powers the phone off: ends every guest process. */
     static synchronized void shutdown() {
         BackgroundService.stop();

@@ -124,8 +124,11 @@ final class Installer {
             if (!part.mkdir()) throw new IOException("Cannot create staging directory");
             staging = part;
             int found = unpack(c, uri, part, store, job);
+            String refused = found == 0 ? inspect(c, part, job) : null;
             if (found != 0) {
                 failure = c.getString(found < 0 ? R.string.ipa_not_zip : R.string.ipa_no_payload, job.name);
+            } else if (refused != null) {
+                failure = refused;
             } else {
                 // 先记录等待状态再发布完整目录，避免覆盖客体刚写回的结果。
                 store.save(job, "waiting", "");
@@ -162,6 +165,37 @@ final class Installer {
                 toast(c, c.getString(R.string.clip_failed));
             }
         });
+    }
+
+    /**
+     * What the app is (IpaInfo), before it goes to iOS: the reason it cannot run there, or null.
+     * An app that can is remembered for the launcher (IosApps.metaDir). Encrypted apps are
+     * refused, never decrypted.
+     */
+    private static String inspect(Context c, File staging, InstallJobs.Job job) {
+        File[] apps = new File(staging, "Payload").listFiles(f -> f.isDirectory() && f.getName().endsWith(".app"));
+        if (apps == null || apps.length != 1) return null;  // the daemon says what is wrong
+        IpaInfo info = IpaInfo.read(apps[0]);
+        Log.i(TAG, job.name + ": " + info.id + " " + info.version + " (" + info.build + "), minimum iOS "
+                + info.minimumOS + ", " + info.archs() + ": " + info.verdict());
+        switch (info.verdict()) {
+            case ENCRYPTED:
+                return c.getString(R.string.ipa_encrypted, info.name);
+            case NO_ARM64:
+                return c.getString(R.string.ipa_no_arm64, info.name, info.archs());
+            case TOO_NEW:
+                return c.getString(R.string.ipa_too_new, info.name, info.minimumOS, IpaInfo.RUNTIME_IOS);
+            case INVALID:
+                return c.getString(R.string.ipa_invalid, info.name.isEmpty() ? job.name : info.name, String.valueOf(info.problem));
+            default:
+                try {
+                    info.save(IosApps.metaDir(c), job.name, job.bytes);
+                } catch (IOException e) {
+                    Log.w(TAG, "cannot keep what " + info.id + " is", e);
+                }
+                if (info.iPadOnly()) toast(c, c.getString(R.string.ipa_ipad_only, info.name));
+                return null;
+        }
     }
 
     /** Payload/ of the IPA into `to`. 0: done; -1: not a ZIP archive; 1: no Payload/ in it. */

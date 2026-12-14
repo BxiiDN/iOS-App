@@ -161,6 +161,7 @@ public final class MainActivity extends Activity {
         if (savedInstanceState == null) Installer.handle(this, getIntent());  // IPA files (InstallActivity)
         if (device == Device.PHONE) quickActions = new GuestQuickActions(this);
         if (savedInstanceState == null) handleQuickActions(getIntent());
+        if (savedInstanceState == null && device == Device.PHONE) IosApps.handleOpenIntent(this, getIntent());  // the launcher's app
         UpdateCheck.onLaunch(this);  // a newer release on GitHub: offered in a dialog
     }
 
@@ -170,6 +171,7 @@ public final class MainActivity extends Activity {
         if (hasWindowFocus()) GuestClipboard.onPanelFocus(this);
         Installer.handle(this, intent);
         handleQuickActions(intent);
+        if (Device.current(this) == Device.PHONE) IosApps.handleOpenIntent(this, intent);  // the launcher's app
     }
 
     private void handleQuickActions(android.content.Intent intent) {

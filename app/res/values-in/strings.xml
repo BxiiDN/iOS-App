@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Bahasa Indonesia: the launcher's own strings; the rest falls back to English. -->
+<resources>
+    <string name="launcher_status_running">iOS %1$s · %2$s · berjalan</string>
+    <string name="launcher_status_stopped">iOS %1$s · %2$s · tidak berjalan (mulai saat aplikasi dibuka)</string>
+    <string name="launcher_status_setup">Runtime iOS belum disiapkan</string>
+    <string name="launcher_setup_button">Siapkan iOS</string>
+    <string name="launcher_setup_detail">Mengunduh iOS %1$s untuk %2$s dari server Apple dan menyiapkannya di perangkat ini (sekitar 11 GB). Tidak ada perangkat lunak Apple di dalam aplikasi ini.</string>
+    <string name="launcher_install">Instal IPA</string>
+    <string name="launcher_show_ios">Tampilkan iOS</string>
+    <string name="launcher_settings">Pengaturan</string>
+    <string name="launcher_section_apps">APLIKASI IPHONE</string>
+    <string name="launcher_section_more">Lainnya</string>
+    <string name="launcher_empty">Belum ada aplikasi iPhone</string>
+    <string name="launcher_empty_detail">Instal IPA arm64 yang tidak terenkripsi (dibuat untuk iOS 16 atau lebih baru). Aplikasi muncul di sini setelah iOS selesai menginstalnya.</string>
+    <string name="launcher_not_listed">iOS mendaftar aplikasinya saat berjalan: buka Tampilkan iOS sekali untuk mengisi daftar ini.</string>
+    <string name="launcher_wrong_device">Launcher ini membuka aplikasi iPhone. Ganti perangkat ke iPhone di Pengaturan.</string>
+    <string name="launcher_open_failed">Tidak bisa membuka %1$s: %2$s</string>
+    <string name="launcher_open_timeout">iOS belum selesai menyala tepat waktu untuk membuka aplikasi.</string>
+    <string name="launcher_action_open">Buka</string>
+    <string name="launcher_action_shortcut">Tambahkan ke Layar Utama</string>
+    <string name="launcher_action_backup">Cadangkan data</string>
+    <string name="launcher_action_restore">Pulihkan data</string>
+    <string name="launcher_action_update">Perbarui (instal IPA yang lebih baru)</string>
+    <string name="launcher_action_uninstall">Copot</string>
+    <string name="launcher_info">ID bundel: %1$s\nVersi: %2$s (%3$s)\niOS minimum: %4$s\nArsitektur: %5$s\nData: %6$s</string>
+    <string name="launcher_unknown">tidak diketahui</string>
+    <string name="launcher_shortcut_unsupported">Layar utama ini tidak bisa menyematkan pintasan.</string>
+    <string name="launcher_backup_done">Cadangan tersimpan.</string>
+    <string name="launcher_backup_failed">Gagal mencadangkan: %1$s</string>
+    <string name="launcher_no_data">iOS belum melaporkan wadah data aplikasi ini. Buka aplikasinya sekali, lalu coba lagi.</string>
+    <string name="launcher_restore_wrong">Cadangan ini milik %1$s, bukan %2$s.</string>
+    <string name="launcher_restore_not_backup">Bukan cadangan data iOS App.</string>
+    <string name="launcher_restore_confirm">Pulihkan data %1$s dari cadangan ini? Data saat ini akan diganti, dan iOS dihentikan terlebih dahulu.</string>
+    <string name="launcher_restore_button">Pulihkan</string>
+    <string name="launcher_restore_done">Data dipulihkan. Buka aplikasinya untuk memakainya.</string>
+    <string name="launcher_restore_failed">Gagal memulihkan: %1$s</string>
+    <string name="launcher_uninstall_confirm">Copot %1$s dan hapus datanya?</string>
+    <string name="launcher_uninstall_needs_ios">Ini dilakukan di dalam iOS: nyalakan iOS (Tampilkan iOS) lalu coba lagi.</string>
+    <string name="launcher_uninstall_done">%1$s sudah dicopot.</string>
+    <string name="launcher_uninstall_failed">Tidak bisa mencopot %1$s: %2$s</string>
+    <string name="launcher_cancel">Batal</string>
+    <string name="launcher_apple_account">Akun Apple</string>
+    <string name="launcher_apple_account_detail">Masuk lewat Pengaturan iOS sendiri. Eksperimental: Apple bisa menolak perangkat ini.</string>
+    <string name="launcher_refresh">Muat ulang daftar</string>
+    <string name="ipa_encrypted">%1$s dienkripsi oleh App Store (FairPlay) dan tidak bisa dijalankan. Gunakan IPA tanpa enkripsi yang boleh Anda jalankan; iOS App tidak membuka DRM.</string>
+    <string name="ipa_no_arm64">%1$s tidak punya kode 64-bit (%2$s). iOS 27 hanya menjalankan aplikasi arm64.</string>
+    <string name="ipa_too_new">%1$s butuh iOS %2$s; runtime memakai iOS %3$s.</string>
+    <string name="ipa_invalid">%1$s tidak bisa diinstal: %2$s.</string>
+    <string name="ipa_ipad_only">%1$s hanya untuk iPad; mungkin tidak terbuka di runtime iPhone.</string>
+</resources>

@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Fast checks of the Android app on every push, minutes before the APK workflow's Mac has
+# built everything: the resources link and the Java sources compile against the SDK (as
+# scripts/build-apk.sh does), and the launcher's host tests run (IpaInfo: Info.plist and
+# Mach-O reading; Redact: no credentials in the diagnostic logs).
+name: App check
+
+on:
+  push:
+    branches: [main, 'ci/**']
+    paths-ignore: ['**/*.md']
+  pull_request:
+    paths-ignore: ['**/*.md']
+  workflow_dispatch:
+
+concurrency:
+  group: app-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Resources and Java sources
+        run: |
+          SDK="$ANDROID_HOME"
+          BT="$SDK/build-tools/$(ls "$SDK/build-tools" | sort -V | tail -1)"
+          JAR="$SDK/platforms/android-36/android.jar"
+          [ -f "$JAR" ] || JAR="$(ls "$SDK"/platforms/android-*/android.jar | sort -V | tail -1)"
+          echo "build-tools: $BT"; echo "android.jar: $JAR"
+          O=build/check && mkdir -p "$O/classes" "$O/gen"
+          "$BT/aapt2" compile --dir app/res -o "$O/res.zip"
+          "$BT/aapt2" link -o "$O/base.apk" -I "$JAR" --manifest app/AndroidManifest.xml --java "$O/gen" \
+            --version-code 1 --version-name check "$O/res.zip"
+          javac --release 8 -Xlint:-options -cp "$JAR" -d "$O/classes" $(find app/src "$O/gen" -name '*.java')
+      - name: Launcher host tests
+        run: |
+          mkdir -p build/host/java-classes
+          javac --release 8 -Xlint:all -Xlint:-options -d build/host/java-classes \
+            app/src/io/github/bxiidn/iosapp/IpaInfo.java tests/host/IpaInfoTest.java
+          java -cp build/host/java-classes io.github.bxiidn.iosapp.IpaInfoTest
+          javac --release 8 -Xlint:all -Xlint:-options -d build/host/java-classes \
+            app/src/io/github/bxiidn/iosapp/Redact.java tests/host/RedactTest.java
+          java -cp build/host/java-classes io.github.bxiidn.iosapp.RedactTest

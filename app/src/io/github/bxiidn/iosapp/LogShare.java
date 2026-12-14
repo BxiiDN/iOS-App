@@ -24,7 +24,8 @@ import java.util.zip.ZipOutputStream;
  * settings' "share the logs", SettingsActivity), through LogProvider. In it: this device and
  * app (SettingsActivity.device), what files/ holds, ikernel's log and those of the GPU's host
  * and the firmware's preparation, the debugging files beside them, this app's logcat and iOS's
- * crash reports. A log is its last LOG_TAIL bytes: ikernel's grows for as long as iOS runs.
+ * crash reports, with credentials, tokens and e-mail addresses taken out of every line (Redact).
+ * A log is its last LOG_TAIL bytes: ikernel's grows for as long as iOS runs.
  */
 final class LogShare {
     private static final long LOG_TAIL = 16L << 20, LOGCAT_TAIL = 4L << 20, CRASH_TAIL = 1L << 20;
@@ -45,9 +46,9 @@ final class LogShare {
         if (old != null) for (File f : old) f.delete();  // an archive is shared once
 
         String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new Date());
-        File zip = new File(dir, "idroid-logs-" + stamp + ".zip");
+        File zip = new File(dir, "ios-app-logs-" + stamp + ".zip");
         File home = Kernel.home(c);
-        try (ZipOutputStream out = new ZipOutputStream(new FileOutputStream(zip))) {
+        try (ZipOutputStream out = new Redact.Zip(new FileOutputStream(zip))) {  // no credentials, tokens or e-mail addresses (Redact)
             text(out, "device.txt", "Collected " + new Date() + "\n\n" + SettingsActivity.device(c)
                     + "- Saved IPv4 default route: " + NetworkSummary.ipv4(new File(home, "network-v4"))
                     + "\n\n" + listing(home));
