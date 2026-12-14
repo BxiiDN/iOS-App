@@ -247,6 +247,8 @@ final class Gpu {
 
     static boolean preferTurnip(File home, String stamp, Device device) {
         List<String> record = Kernel.lines(new File(home, DRIVER));
+        // The driver and stamp; a third line (the Turnip mode, describe()) does not count.
+        if (record.size() > 2) record = record.subList(0, 2);
         if (record.equals(java.util.Arrays.asList("turnip", stamp))) return true;
         // The probe only creates a device. It can still be lost drawing the first
         // login frame. Check the previous boot's first 64 KiB before clearing it.
@@ -277,12 +279,38 @@ final class Gpu {
     /** Records the driver that took the device, with this package's and this system's stamp. */
     private static void remember(Context c, File home, boolean turnip) {
         if (home == null) return;
-        String record = (turnip ? "turnip" : "system") + "\n" + stamp(c) + "\n";
+        // A third line: the Turnip mode this host started with (diagnostics, describe()); the
+        // first two are what preferTurnip compares.
+        String record = (turnip ? "turnip" : "system") + "\n" + stamp(c) + "\n"
+                + (turnip ? TurnipMode.current(c).name() + "\n" : "");
         try (OutputStream out = new FileOutputStream(new File(home, DRIVER))) {
             out.write(record.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         } catch (IOException e) {
             Log.w(TAG, "cannot record the GPU's driver", e);
         }
+    }
+
+    /**
+     * For the diagnostics: the driver the running (or last) GPU host took the device with and,
+     * for Turnip, the mode it started in; and the mode chosen for the next start where that is
+     * another.
+     */
+    static String describe(Context c) {
+        File home = Kernel.home(c);
+        String[] lines;
+        try {
+            lines = new String(java.nio.file.Files.readAllBytes(new File(home, DRIVER).toPath()),
+                    java.nio.charset.StandardCharsets.UTF_8).split("\n");
+        } catch (IOException | RuntimeException e) {
+            lines = new String[0];
+        }
+        String driver = lines.length > 0 && !lines[0].isEmpty() ? lines[0] : "none recorded";
+        String started = lines.length > 2 ? lines[2].trim() : "";
+        String chosen = TurnipMode.current(c).name();
+        StringBuilder b = new StringBuilder(driver);
+        if (driver.equals("turnip")) b.append(", mode ").append(started.isEmpty() ? "not recorded" : started);
+        if (!started.equals(chosen)) b.append(" (").append(chosen).append(" chosen for the next start)");
+        return b.toString();
     }
 
     /** This package's install (its last update) and this system's build, the drivers' both. */

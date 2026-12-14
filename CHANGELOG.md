@@ -3,6 +3,18 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.1.5] - 2026-12-14
+
+### Added
+- **Settings → Hardware rendering** switch: off, iOS draws on the processor instead of the GPU
+  (iDroid's `no-gpu` file). For telling a GPU drawing fault from iOS's own drawing, such as the
+  App Library background drawn in only a quarter of the screen on the Xiaomi Pad 6.
+- Changing the Turnip GPU Mode or Hardware rendering while iOS runs offers to **restart iOS
+  now**: both are taken when the GPU's host starts, and closing the app leaves iOS (and the
+  host) running in the background, so before this a new choice waited for the next boot.
+- The diagnostics' device.txt names the GPU driver the running host took and the Turnip mode it
+  started in (and a different one chosen for the next start).
+
 ## [0.1.4] - 2026-12-14
 
 ### Fixed

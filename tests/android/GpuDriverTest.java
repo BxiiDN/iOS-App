@@ -23,6 +23,10 @@ public class GpuDriverTest {
             if (Gpu.preferTurnip(home, "current", Device.PHONE)) throw new AssertionError("phone");
             Files.write(driver.toPath(), Arrays.asList("turnip", "current"));
             if (!Gpu.preferTurnip(home, "current", Device.PHONE)) throw new AssertionError("remembered");
+            // The Turnip mode the host started with (a third line) does not change what is remembered.
+            Files.write(driver.toPath(), Arrays.asList("turnip", "current", "SYSMEM"));
+            if (!Gpu.preferTurnip(home, "current", Device.PHONE)) throw new AssertionError("remembered with mode");
+            if (Gpu.preferTurnip(home, "new", Device.PHONE)) throw new AssertionError("update with mode");
         } finally {
             Files.deleteIfExists(log.toPath());
             Files.deleteIfExists(driver.toPath());

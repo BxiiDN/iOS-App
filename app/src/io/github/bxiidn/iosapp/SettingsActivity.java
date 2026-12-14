@@ -254,11 +254,29 @@ public final class SettingsActivity extends Activity {
         LinearLayout rate = group(null);
         row(rate, getString(R.string.settings_refresh), getString(refresh.detail), v -> chooseRefreshMode(refresh));
         ui.footer(rate, Device.current(this).words(getString(R.string.display_next_boot)));
-        if (Gpu.carriesTurnip(this)) {
-            Gpu.TurnipMode mode = Gpu.TurnipMode.current(this);
+        {
+            // Hardware rendering itself can be turned off (the file no-gpu beside the root, which
+            // Gpu.start already honours): iOS then draws on the processor, slowly but without the
+            // GPU path, to tell a GPU fault from iOS's own drawing.
+            java.io.File noGpu = new java.io.File(Kernel.home(this), "no-gpu");
+            boolean gpuOn = !noGpu.exists();
             LinearLayout gpu = group(null);
-            row(gpu, getString(R.string.settings_turnip_mode),
-                    getString(R.string.settings_turnip_detail, getString(mode.label)), v -> chooseTurnipMode(mode));
+            ui.switchRow(gpu, getString(R.string.settings_gpu_on),
+                    getString(gpuOn ? R.string.settings_gpu_on_detail : R.string.settings_gpu_off_detail), gpuOn,
+                    (button, checked) -> {
+                        try {
+                            if (checked) noGpu.delete();
+                            else noGpu.createNewFile();
+                        } catch (java.io.IOException ignored) {
+                        }
+                        button.post(this::render);
+                        offerRestart();
+                    });
+            if (gpuOn && Gpu.carriesTurnip(this)) {
+                Gpu.TurnipMode mode = Gpu.TurnipMode.current(this);
+                row(gpu, getString(R.string.settings_turnip_mode),
+                        getString(R.string.settings_turnip_detail, getString(mode.label)), v -> chooseTurnipMode(mode));
+            }
             ui.footer(gpu, Device.current(this).words(getString(R.string.display_next_boot)));
         }
         if (Device.current(this) == Device.PHONE) {
@@ -307,7 +325,33 @@ public final class SettingsActivity extends Activity {
         ui.choose(getString(R.string.settings_turnip_mode), labels, current.ordinal(), which -> {
             modes[which].save(this);
             render();
+            if (modes[which] != current) offerRestart();
         });
+    }
+
+    /**
+     * A Turnip mode is taken when the GPU's host starts, at a boot of iOS; closing the app
+     * leaves iOS (and the host) running. Where iOS runs, it can be restarted now to use it.
+     */
+    private void offerRestart() {
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            if (!Kernel.running(app)) return;  // the next boot takes it
+            runOnUiThread(() -> new AlertDialog.Builder(this)
+                    .setTitle(R.string.settings_turnip_restart)
+                    .setMessage(R.string.settings_turnip_restart_detail)
+                    .setNegativeButton(R.string.settings_turnip_restart_later, null)
+                    .setPositiveButton(R.string.settings_turnip_restart_now, (d, w) -> new Thread(() -> {
+                        Kernel.shutdown();
+                        runOnUiThread(() -> {
+                            startActivity(new android.content.Intent(app, MainActivity.class)
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                                            | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                            finish();
+                        });
+                    }, "restart iOS").start())
+                    .show());
+        }, "iOS running?").start();
     }
 
     /**
@@ -635,6 +679,7 @@ public final class SettingsActivity extends Activity {
         String missing = cpu.missingRequired;
         s.append("- CPU: ").append(missing == null ? "ok" : missing.isEmpty() ? "not arm64" : "missing " + missing)
                 .append(cpu.emulated == null ? "" : ", in software: " + cpu.emulated).append('\n');
+        s.append("- GPU driver: ").append(Gpu.describe(c)).append('\n');
         s.append("- Setup: ").append(Setup.needed(c) ? "not done" : "done")
                 .append(", firmware ").append(Kernel.hasFirmware(c) ? "installed" : "not installed").append('\n');
         return s.toString();

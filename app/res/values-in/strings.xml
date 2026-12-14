@@ -56,4 +56,11 @@
     <string name="pad_fill">Penuhi layar</string>
     <string name="pad_fill_on">iPadOS ikut berputar dengan tablet dan memenuhi layar, direntangkan bila bentuknya hampir sama. Berlaku saat kembali ke iPadOS.</string>
     <string name="pad_fill_off">iPadOS memakai bentuk iPad aslinya, tegak, dengan hitam di sisi pada layar landscape.</string>
+    <string name="settings_turnip_restart">Mulai ulang iOS sekarang?</string>
+    <string name="settings_turnip_restart_detail">Pengaturan GPU dipakai mulai iOS menyala berikutnya. Menutup aplikasi tidak mematikan iOS (tetap berjalan di latar belakang), jadi iOS perlu dimulai ulang. Aplikasi yang terbuka di iOS akan ditutup.</string>
+    <string name="settings_turnip_restart_now">Mulai ulang sekarang</string>
+    <string name="settings_turnip_restart_later">Nanti</string>
+    <string name="settings_gpu_on">Rendering hardware (GPU)</string>
+    <string name="settings_gpu_on_detail">iOS menggambar dengan GPU.</string>
+    <string name="settings_gpu_off_detail">Mati: iOS menggambar dengan prosesor (lebih lambat). Untuk menguji apakah kesalahan gambar berasal dari GPU.</string>
 </resources>

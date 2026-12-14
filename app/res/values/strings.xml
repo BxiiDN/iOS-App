@@ -314,4 +314,11 @@
     <string name="pad_fill">Fill the screen</string>
     <string name="pad_fill_on">iPadOS turns with the tablet and fills the screen, stretched where the shapes nearly match. Applies when you return to iPadOS.</string>
     <string name="pad_fill_off">iPadOS keeps the iPad\'s own shape, upright, with black at the sides on a landscape screen.</string>
+    <string name="settings_turnip_restart">Restart iOS now?</string>
+    <string name="settings_turnip_restart_detail">GPU settings are used from the next start of iOS. Closing the app leaves iOS running in the background, so it has to restart. Open apps in iOS are closed.</string>
+    <string name="settings_turnip_restart_now">Restart now</string>
+    <string name="settings_turnip_restart_later">Later</string>
+    <string name="settings_gpu_on">Hardware rendering</string>
+    <string name="settings_gpu_on_detail">iOS draws with the GPU.</string>
+    <string name="settings_gpu_off_detail">Off: iOS draws on the processor (slower). For testing whether a drawing fault is the GPU's.</string>
 </resources>
