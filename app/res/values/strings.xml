@@ -25,6 +25,7 @@
     <string name="device_body">iOS runs directly on this device\'s processor. It needs:</string>
     <string name="device_cpu">Processor</string>
     <string name="device_cpu_ok">64-bit ARM with the instructions iOS uses</string>
+    <string name="device_cpu_supported">Supported. %1$s are not in this processor: iOS App provides them (rewritten when the firmware is prepared, the rest in software), so the first start can take a little longer.</string>
     <string name="device_cpu_emulated">Without %1$s: done in software. iOS may start more slowly.</string>
     <string name="device_cpu_bad">Missing: %1$s. iOS cannot run on this processor.</string>
     <string name="device_cpu_not64">Not a 64-bit ARM processor. iOS cannot run on it.</string>

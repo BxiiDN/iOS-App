@@ -289,7 +289,11 @@ public final class SetupActivity extends Activity {
             item(R.string.device_cpu, missing.isEmpty() ? getString(R.string.device_cpu_not64)
                     : getString(R.string.device_cpu_bad, missing), RED);
         } else if (cpu.emulated != null) {
-            item(R.string.device_cpu, getString(R.string.device_cpu_emulated, cpu.emulated), AMBER);
+            // Every required feature is there (LSE atomics): the device passes. What it lacks
+            // (an ARMv8.2 core such as the Snapdragon 870's: jscvt, PAC, SHA3) iOS App supplies,
+            // rewritten in the shared cache when the firmware is prepared and in other code as
+            // it first runs, the rest in software (kernel/isa_compat.cpp); the line still says so.
+            item(R.string.device_cpu, getString(R.string.device_cpu_supported, cpu.emulated), GREEN);
         } else {
             item(R.string.device_cpu, getString(R.string.device_cpu_ok), GREEN);
         }

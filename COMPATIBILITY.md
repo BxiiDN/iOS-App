@@ -19,7 +19,8 @@ Last updated: 2026-12-14 (v0.1.0).
 | ikernel host tests, fwprep tests, ABI tests against real XNU records | VERIFIED | `.github/workflows/test.yml` on every push |
 | GPU rendering, Adreno 7xx/8xx | UPSTREAM | KNOWN-ISSUES.md "GPU" |
 | GPU rendering, Adreno 650 (Xiaomi Pad 6) | UNTESTED | Not listed upstream; Turnip supports a650. CPU rendering is the fallback. |
-| Xiaomi Pad 6 (SM8250, Kryo 585 with LSE, 8 GB) | UNTESTED | Meets the processor and memory floors; the kernel check runs in the setup guide. |
+| Xiaomi Pad 6 (SM8250, Kryo 585 with LSE, 8 GB): device check | VERIFIED | User's screenshots 2026-12-14: Linux 4.19.325 passes, 8 GB, storage passes; jscvt/paca/pacg/sha3 absent from the ARMv8.2 cores and provided by iOS App (shown green with that note from v0.1.2). |
+| Xiaomi Pad 6: iOS 27.2.1 (iPhone 14) boots | VERIFIED | User's screenshot 2026-12-14: Settings shows "iOS 27.2.1 · running now" (v0.1.0). |
 
 ## iOS App's additions
 

@@ -51,4 +51,5 @@
     <string name="ipa_ipad_only">%1$s hanya untuk iPad; mungkin tidak terbuka di runtime iPhone.</string>
     <string name="launcher_install_folder">Instal folder .app</string>
     <string name="launcher_install_folder_detail">Pilih folder bernama Nama.app (bundel aplikasi yang sudah diekstrak). Dicek dan diinstal seperti IPA.</string>
+    <string name="device_cpu_supported">Didukung. %1$s tidak ada di prosesor ini: iOS App menyediakannya (ditulis ulang saat firmware disiapkan, sisanya lewat software), jadi start pertama bisa sedikit lebih lama.</string>
 </resources>

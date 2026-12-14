@@ -3,6 +3,14 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.1.2] - 2026-12-14
+
+### Changed
+- **Device check, processor (Xiaomi Pad 6 / Snapdragon 870):** a processor with every required
+  feature (LSE atomics) now passes with a green mark. The instructions its ARMv8.2 cores lack
+  (jscvt, paca, pacg, sha3) are named in the line under it, with how iOS App provides them;
+  before, the same case showed a yellow warning although nothing blocks the setup.
+
 ## [0.1.1] - 2026-12-14
 
 ### Fixed
