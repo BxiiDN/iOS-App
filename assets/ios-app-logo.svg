@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -200 400 400" width="400" height="400" role="img" aria-label="iOS App: a glass tile of nine app tiles">
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- iOS App's logo, drawn for the icon of the Install app inside iOS (scripts/build-installer.sh):
-     one line per layer colour, as that script splits it: #4A86CF the tile, #F5F5F7 the app tiles. -->
+<!-- iOS App's logo for the icon of the Install app inside iOS: scripts/build-installer.sh splits it into its two layers by their colours, one layer to a line. -->
 <rect x="-200" y="-200" width="400" height="400" rx="44" fill="#000000"/>
 <path fill="#4A86CF" d="M-66,-130h132a64,64 0 0 1 64,64v132a64,64 0 0 1 -64,64h-132a64,64 0 0 1 -64,-64v-132a64,64 0 0 1 64,-64z"/>
 <path fill="#F5F5F7" d="M-84,-98h28a14,14 0 0 1 14,14v28a14,14 0 0 1 -14,14h-28a14,14 0 0 1 -14,-14v-28a14,14 0 0 1 14,-14zM-14,-98h28a14,14 0 0 1 14,14v28a14,14 0 0 1 -14,14h-28a14,14 0 0 1 -14,-14v-28a14,14 0 0 1 14,-14zM56,-98h28a14,14 0 0 1 14,14v28a14,14 0 0 1 -14,14h-28a14,14 0 0 1 -14,-14v-28a14,14 0 0 1 14,-14zM-84,-28h28a14,14 0 0 1 14,14v28a14,14 0 0 1 -14,14h-28a14,14 0 0 1 -14,-14v-28a14,14 0 0 1 14,-14zM-14,-28h28a14,14 0 0 1 14,14v28a14,14 0 0 1 -14,14h-28a14,14 0 0 1 -14,-14v-28a14,14 0 0 1 14,-14zM56,-28h28a14,14 0 0 1 14,14v28a14,14 0 0 1 -14,14h-28a14,14 0 0 1 -14,-14v-28a14,14 0 0 1 14,-14zM-84,42h28a14,14 0 0 1 14,14v28a14,14 0 0 1 -14,14h-28a14,14 0 0 1 -14,-14v-28a14,14 0 0 1 14,-14zM-14,42h28a14,14 0 0 1 14,14v28a14,14 0 0 1 -14,14h-28a14,14 0 0 1 -14,-14v-28a14,14 0 0 1 14,-14zM56,42h28a14,14 0 0 1 14,14v28a14,14 0 0 1 -14,14h-28a14,14 0 0 1 -14,-14v-28a14,14 0 0 1 14,-14z"/>
