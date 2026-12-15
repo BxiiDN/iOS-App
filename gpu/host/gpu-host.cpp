@@ -581,7 +581,7 @@ class Host {
           double ready = 0, copied_at = 0;
           rp.scalars_out = 1;
           const auto result = gpulink::run_swap(
-              [&] { return display_wait(fd, rq.in[3], rq.in[4], rq.in[5], &now) == kIOReturnSuccess; },
+              [&] { return display_wait(fd, peer.get(), rq.in[3], rq.in[4], rq.in[5], &now) == kIOReturnSuccess; },
               [&](uint64_t* copied) {
                 if (g_verbose) ready = trace_now_ms();
                 return present(static_cast<uint32_t>(rq.in[0]), copied, rq.in[1], rq.in[2]) == kIOReturnSuccess;
