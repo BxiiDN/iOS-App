@@ -494,8 +494,7 @@ final class Kernel {
      */
     static boolean running(Context c) {
         if (process != null && process.isAlive()) return true;
-        if (panelPort <= 0) panelPort = savedPort(c);
-        return panelAnswers();
+        return panelAnswers(c);
     }
 
     /** Powers the phone off: ends every guest process. */
