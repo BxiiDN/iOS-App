@@ -28,7 +28,7 @@ import java.util.Locale;
  * requests it sends to iOS about them. The installer's daemon inside iOS
  * (guest/installer/launcher_bridge.h) keeps the list in /private/var/idroid/launcher/apps.json
  * with each app's icon beside it, and takes one request at a time: a bundle identifier in a
- * request file, then one byte on the quick-actions FIFO ('O' open, 'U' uninstall, 'R' list
+ * request file, then one byte on the quick-actions FIFO ('O' open, 'U' uninstall, 'L' list
  * again, 'P' Settings at the Apple Account pane).
  *
  * The launcher is the iPhone's (Device.PHONE): iOS 27.2.1 for iPhone14,7.
@@ -157,7 +157,7 @@ final class IosApps {
     }
 
     static boolean refresh(Context c) {
-        return request(c, null, null, (byte) 'R');
+        return request(c, null, null, (byte) 'L');
     }
 
     static boolean appleAccount(Context c) {

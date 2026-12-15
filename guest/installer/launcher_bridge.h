@@ -11,7 +11,7 @@
 //                       name, versions, minimum iOS, executable, bundle and data container
 //                       paths), and icons/BUNDLE_ID.png, each app's icon as a plain PNG.
 //                       Written at the daemon's start, when the Home Screen is up, after every
-//                       install or uninstall, and on 'R'.
+//                       install or uninstall, and on 'L'.
 //   open-request        written by Android: a bundle identifier. 'O' opens that app.
 //                       The answer is open-result: "opened\nID" or "failed\nID\nreason".
 //   uninstall-request   written by Android: a bundle identifier. 'U' uninstalls that app (a

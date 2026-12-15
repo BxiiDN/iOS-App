@@ -3,6 +3,22 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.3.0] - 2026-12-15
+
+### Changed
+- **Runtime updated to iDroid `main` of 2026-12-15** (126 commits after 0.2.0's), with iOS
+  App's launcher, lock, names, icon, signing and releases kept. Among them: metal2vulkan moved to
+  a newer base with iDroid's series rebased on it; icons and other images uploaded without waiting
+  for each copy to finish (reims-vgpu 0032); `VkFramebuffer` objects kept across render passes;
+  fewer stores and poster allocations per frame; an early display query retried after a slow first
+  reply at boot; many kernel fixes (semaphores, threads' ports, registry ports, file paths);
+  a GPU driver selector (Settings → Advanced → Graphics); a shared Android folder in Files
+  (experimental); Android 17 (API 37) as the target.
+- The two metal2vulkan patches for two-plane XR10 blends on Adreno 6xx (0.2.2) are carried over
+  onto the new base as 0040 and 0041; the decoder priority patch of 0.2.3 is reims-vgpu 0033.
+- The launcher's "list the apps again" request to iOS is now `L` (iDroid took `R` for the
+  orientation lock).
+
 ## [0.2.3] - 2026-12-15
 
 ### Changed

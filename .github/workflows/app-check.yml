@@ -31,7 +31,8 @@ jobs:
         run: |
           SDK="$ANDROID_HOME"
           BT="$SDK/build-tools/$(ls "$SDK/build-tools" | sort -V | tail -1)"
-          JAR="$SDK/platforms/android-36/android.jar"
+          JAR="$SDK/platforms/android-37.0/android.jar"
+          [ -f "$JAR" ] || yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" >/dev/null || true
           [ -f "$JAR" ] || JAR="$(ls "$SDK"/platforms/android-*/android.jar | sort -V | tail -1)"
           echo "build-tools: $BT"; echo "android.jar: $JAR"
           O=build/check && mkdir -p "$O/classes" "$O/gen"
