@@ -3,6 +3,17 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.2.3] - 2026-12-15
+
+### Changed
+- **Steadier frames on the Xiaomi Pad 6.** From iDroid's open pull request #1556 (Catalin
+  Stochita): the display's wait, present and release go to the GPU host in one request, the
+  display swap workers and the command buffer decoders run at render priority, and the GPU handoff
+  stages are timed in the log.
+- iOS App tells Android it is a game (`android:appCategory="game"`), so Android's and HyperOS's
+  game modes (Game Turbo) can give it the faster CPU and GPU settings; HyperOS still refuses
+  iOS App's own frame hints.
+
 ## [0.2.2] - 2026-12-15
 
 ### Fixed

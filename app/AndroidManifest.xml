@@ -30,6 +30,7 @@
         android:allowBackup="false"
         android:extractNativeLibs="true"
         android:enableOnBackInvokedCallback="true"
+        android:appCategory="game"
         android:theme="@style/Panel">
         <!-- iOS App's home: the iPhone apps, each opened straight from here (LauncherActivity). -->
         <activity
