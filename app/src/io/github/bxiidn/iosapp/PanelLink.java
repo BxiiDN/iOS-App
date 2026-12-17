@@ -2,10 +2,13 @@
 
 package io.github.bxiidn.iosapp;
 
+import android.os.Process;
+
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.lang.ref.WeakReference;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
@@ -43,7 +46,7 @@ final class PanelLink {
     static final int PAGE_KEYBOARD = 0x07, PAGE_CONSUMER = 0x0C;
     static final int USAGE_RETURN = 0x28;  // Keyboard Return (Enter)
     /** HID consumer page usages of the phone's buttons. */
-    static final int USAGE_POWER = 0x30, USAGE_VOLUME_UP = 0xE9, USAGE_VOLUME_DOWN = 0xEA;
+    static final int USAGE_POWER = VolumeKeys.POWER;
     /** A watch's Digital Crown, pressed (a phone's Home button). */
     static final int USAGE_HOME = 0x40;
     // Media keys of the consumer page (HID Usage Tables, 15).
@@ -51,10 +54,11 @@ final class PanelLink {
             USAGE_PLAY_PAUSE = 0xCD, USAGE_MUTE = 0xE2;
 
     interface Listener {
-        /** A frame: width * height RGBA pixels in `pixels` (valid until the call returns). */
-        void onFrame(int width, int height, ByteBuffer pixels);
+        /** A frame: width * height RGBA pixels, valid until return. True if the bitmap path used it. */
+        boolean onFrame(int width, int height, ByteBuffer pixels);
         /** Power and maximum refresh rate from the same display notification. */
         void onPower(PanelLink source, boolean on, int hz);
+        void onBrightness(PanelLink source, int percent);
         void onConnection(PanelLink source, boolean connected);
         default void onCursorImage(int width, int height, ByteBuffer pixels) {}
         default void onCursorPos(int x, int y, int w, int h, int panelW, int panelH, boolean visible) {}
@@ -103,6 +107,11 @@ final class PanelLink {
         if (ms != null) ms.refreshDisplayRotation();
     }
 
+    /** True once the activity has retired this link, not on a temporary disconnect. */
+    boolean stopped() {
+        return !running;
+    }
+
     void stop() {
         HostSocket s;
         Thread r, w;
@@ -148,7 +157,11 @@ final class PanelLink {
             }
         }
         if (refresh) sensors.refreshOrientation();
-        sendInput(true, nanos, packet(trackpad ? TRACKPAD : TOUCH).putInt(finger).putInt(phase).putFloat(x).putFloat(y));
+        synchronized (queueLock) {
+            if (!running || socket == null) return;
+            outbox.enqueueTouch(nanos, trackpad ? TRACKPAD : TOUCH, finger, phase, x, y);
+            queueLock.notify();
+        }
     }
 
     /** An Apple Pencil stylus pose and sample (hostlink.h), taken at `nanos` of the monotonic clock. */
@@ -207,11 +220,15 @@ final class PanelLink {
     }
 
     // One outbox entry: a reconnect or batch boundary must not split the two key records.
-    void tapReturn() {
+    void keyPair(int page, int first, boolean firstDown, int second, boolean secondDown) {
         ByteBuffer pair = ByteBuffer.allocate(40).order(ByteOrder.LITTLE_ENDIAN);
-        pair.putInt(KEY).putInt(PAGE_KEYBOARD).putInt(USAGE_RETURN).putInt(1).putInt(0);
-        pair.putInt(KEY).putInt(PAGE_KEYBOARD).putInt(USAGE_RETURN).putInt(0).putInt(0);
+        pair.putInt(KEY).putInt(page).putInt(first).putInt(firstDown ? 1 : 0).putInt(0);
+        pair.putInt(KEY).putInt(page).putInt(second).putInt(secondDown ? 1 : 0).putInt(0);
         send(pair);
+    }
+
+    void tapReturn() {
+        keyPair(PAGE_KEYBOARD, USAGE_RETURN, true, USAGE_RETURN, false);
     }
 
     /** The ring/silent switch's position: at ring, or at silent. Each new server is told it. */
@@ -260,13 +277,40 @@ final class PanelLink {
         }
     }
 
+    // Keep the staging buffer across software frames. On GPU handoff it can go:
+    // any late packets (including the first on reconnect) reuse it only until GC.
+    private volatile ByteBuffer frameBuffer;
+    private WeakReference<ByteBuffer> spare = new WeakReference<>(null);
+
+    void releaseFrameBuffer() {
+        frameBuffer = null;
+    }
+
+    private void readFrame(DataInputStream in, int width, int height) throws IOException {
+        int size = width * height * 4;
+        ByteBuffer pixels = frameBuffer;
+        if (pixels == null) pixels = spare.get();
+        if (pixels == null || pixels.capacity() != size) {
+            pixels = ByteBuffer.allocate(size);
+            spare = new WeakReference<>(pixels);
+        }
+        // Only the reader touches the bytes. Publish before the callback so a
+        // concurrent handoff can drop the cache without interrupting this read.
+        frameBuffer = pixels;
+        in.readFully(pixels.array(), 0, size);
+        if (!running) return;
+        pixels.rewind();
+        if (!listener.onFrame(width, height, pixels)) releaseFrameBuffer();
+    }
+
     private void readLoop() {
-        ByteBuffer pixels = null;
         ByteBuffer cursorPixels = null;
         byte[] header = new byte[16];
+        int attempt = 0;
         while (running) {
             boolean notified = false;
             try (HostSocket s = HostSocket.connect(path)) {
+                attempt = 0;
                 synchronized (this) {  // a new server has no time for the touches yet
                     if (!running) break;
                     synchronized (queueLock) {
@@ -283,26 +327,36 @@ final class PanelLink {
                 listener.onConnection(this, true);
                 notified = true;
                 DataInputStream in = new DataInputStream(s.getInputStream());
+                int power = -1, rate = -1, percent = -1;
                 while (running) {
                     in.readFully(header);
+                    // stop() can retire this reader during a read. Don't allocate a
+                    // picture for a retired link, or dispatch pixels it just finished.
+                    if (!running) return;
                     ByteBuffer h = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN);
                     int magic = h.getInt(), a = h.getInt(), b = h.getInt(), c = h.getInt();
                     if (magic == POWER) {
-                        listener.onPower(this, a != 0, b);
+                        if (a != power || b != rate) {
+                            power = a;
+                            rate = b;
+                            listener.onPower(this, a != 0, b);
+                        }
+                        int level = c > 0 && c <= 65537 ? ((c - 1) * 100 + 32768) / 65536 : -1;
+                        if (level != percent) {
+                            percent = level;
+                            listener.onBrightness(this, level);
+                        }
                     } else if (magic == SENSOR_RATE) {
                         sensors.rate(a, b);
                     } else if (magic == FRAME && a > 0 && b > 0 && a <= 8192 && b <= 8192) {
-                        int size = a * b * 4;
-                        if (pixels == null || pixels.capacity() != size) pixels = ByteBuffer.allocate(size);
-                        in.readFully(pixels.array(), 0, size);
-                        pixels.rewind();
-                        listener.onFrame(a, b, pixels);
+                        readFrame(in, a, b);
                     } else if (magic == CURSOR_IMAGE && a > 0 && b > 0 && a <= 1024 && b <= 1024) {
                         int size = a * b * 4;
                         if (cursorPixels == null || cursorPixels.capacity() != size) {
                             cursorPixels = ByteBuffer.allocate(size);
                         }
                         in.readFully(cursorPixels.array(), 0, size);
+                        if (!running) return;
                         cursorPixels.rewind();
                         listener.onCursorImage(a, b, cursorPixels);
                     } else if (magic == CURSOR_POS) {
@@ -321,6 +375,7 @@ final class PanelLink {
             } catch (IOException e) {
                 // Not running yet, or gone: try again.
             } finally {
+                releaseFrameBuffer();
                 sensors.off();
                 synchronized (this) {
                     synchronized (queueLock) {
@@ -331,7 +386,7 @@ final class PanelLink {
                 if (notified) listener.onConnection(this, false);
             }
             try {
-                Thread.sleep(500);
+                Thread.sleep(BootWait.retryDelayMs(attempt++, 500));
             } catch (InterruptedException e) {
                 return;
             }
@@ -339,6 +394,10 @@ final class PanelLink {
     }
 
     private void writeLoop() {
+        try {
+            Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_DISPLAY);
+        } catch (SecurityException | IllegalArgumentException ignored) {
+        }
         byte[] batch = new byte[1024];
         while (true) {
             int len;

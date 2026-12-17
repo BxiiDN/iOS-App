@@ -3,6 +3,25 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.4.0] - 2026-12-17
+
+### Changed
+- **Runtime updated to iDroid `main` of 2026-12-17** (307 commits after 0.3.0's), with iOS
+  App's launcher, lock, iPad fill, GPU switch, names, icon, signing and releases kept. Among them:
+  - GPU: Core Animation's variable blurs drawn with render passes instead of compute kernels;
+    the remaining in-place ordering fixes for GPUs without rasterization order (Adreno 6xx);
+    fewer render-pass restarts, reused shadow mips, shared barriers, deferred pipelines;
+    renderArea aligned for Adreno UBWC; waits on submissions through sync files.
+  - Boot: less CPU, memory and swap at boot, shorter helper waits, a crash-looping
+    fileindexerd turned off; guest memory shed earlier on 8 GB devices such as the Xiaomi Pad 6.
+  - Settings as a page of categories, theme modes and search; an optional performance overlay;
+    iPad two-finger zoom and pan; Android hardware AVC/HEVC for video; many kernel fixes.
+  - iPadOS CPU rendering only by choice (with Reduce Transparency); iOS App's *Hardware
+    rendering* switch (Settings → Display) still turns the GPU off for a start.
+- iDroid now carries what 0.2.2 and 0.2.3 cherry-picked (#1812 two-plane blends, #1556 frame
+  pacing). iDroid #1963 (two-plane XR10 blends through fetched elements on feedback-loop
+  devices) stays open there and is carried here on the new series.
+
 ## [0.3.0] - 2026-12-15
 
 ### Changed
