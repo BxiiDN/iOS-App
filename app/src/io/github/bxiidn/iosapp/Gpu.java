@@ -680,6 +680,8 @@ final class Gpu {
      */
     enum RefreshMode {
         AUTO(R.string.settings_refresh_auto, R.string.settings_refresh_auto_detail, 0),
+        /** iOS App: twice 60, for a panel faster than 120 Hz (the Xiaomi Pad 6's 144 Hz). */
+        HZ120(R.string.settings_refresh_120, R.string.settings_refresh_120_detail, 120),
         HZ60(R.string.settings_refresh_60, R.string.settings_refresh_60_detail, 60),
         HZ30(R.string.settings_refresh_30, R.string.settings_refresh_30_detail, 30);
 
@@ -700,7 +702,8 @@ final class Gpu {
         static RefreshMode current(Context c) {
             android.content.SharedPreferences prefs = c.getSharedPreferences("panel", Context.MODE_PRIVATE);
             String saved = prefs.getString(PREF, null);
-            if (saved == null) return prefs.getBoolean(LEGACY_CAP_60, false) ? HZ60 : AUTO;
+            // iOS App: on the Xiaomi Pad 6 iOS paces at 60 Hz until the person chooses (PadSix).
+            if (saved == null) return prefs.getBoolean(LEGACY_CAP_60, false) || PadSix.is() ? HZ60 : AUTO;
             try { return valueOf(saved); }
             catch (IllegalArgumentException e) { return AUTO; }
         }

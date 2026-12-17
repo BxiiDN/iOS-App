@@ -3,6 +3,17 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.4.1] - 2026-12-17
+
+### Added
+- **A Xiaomi Pad 6 profile** (`PadSix`, Build.DEVICE `pipa` only): iOS paces at **60 Hz** there
+  until the person picks another rate. iDroid paced it at the panel's fastest, 144 Hz, which the
+  Adreno 650 does not reach and which is no multiple of 60, so frames landed unevenly; at 60 Hz
+  each frame holds the same time and the GPU works and heats less. Every other device keeps
+  iDroid's default.
+- **120 Hz** in Settings → Display → Refresh rate (twice 60: even on a 144 Hz panel).
+- Changing the refresh rate offers to restart iOS, which takes the rate at boot.
+
 ## [0.4.0] - 2026-12-17
 
 ### Changed
