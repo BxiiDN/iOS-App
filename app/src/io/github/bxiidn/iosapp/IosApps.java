@@ -91,13 +91,6 @@ final class IosApps {
         if (o != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> o.opened(ok));
     }
 
-    /** The catalog's app `id`, or null. */
-    static App find(Context c, String id) {
-        if (id == null) return null;
-        for (App a : list(c)) if (id.equals(a.id)) return a;
-        return null;
-    }
-
     static File dir(Context c) {
         return new File(home(c), "root/private/var/idroid/launcher");
     }
