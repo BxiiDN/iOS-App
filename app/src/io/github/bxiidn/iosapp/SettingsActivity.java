@@ -2027,7 +2027,7 @@ public final class SettingsActivity extends Activity {
         final android.content.Context app = getApplicationContext();
         new Thread(() -> {
             if (!Kernel.running(app)) return;  // the next boot takes it
-            runOnUiThread(() -> new AlertDialog.Builder(this)
+            runOnUiThread(() -> new android.app.AlertDialog.Builder(this)
                     .setTitle(R.string.settings_turnip_restart)
                     .setMessage(R.string.settings_turnip_restart_detail)
                     .setNegativeButton(R.string.settings_turnip_restart_later, null)
