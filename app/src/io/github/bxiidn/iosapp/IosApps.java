@@ -31,7 +31,8 @@ import java.util.Locale;
  * request file, then one byte on the quick-actions FIFO ('O' open, 'U' uninstall, 'L' list
  * again, 'P' Settings at the Apple Account pane).
  *
- * The launcher is the iPhone's (Device.PHONE): iOS 27.2.1 for iPhone14,7.
+ * The launcher is the iPhone's (Device.PHONE, iOS 27.2.1 for iPhone14,7) or, where Settings
+ * chose it, the iPad's (Device.PAD): the same installer daemon serves each one's own root.
  */
 final class IosApps {
     private static final String TAG = "IosApps";
@@ -64,8 +65,37 @@ final class IosApps {
 
     private IosApps() {}
 
+    /** The device whose apps the launcher shows: the iPad where Settings chose it, else the iPhone. */
+    static Device device(Context c) {
+        return Device.current(c) == Device.PAD ? Device.PAD : Device.PHONE;
+    }
+
+    /** The launcher serves the iPhone and the iPad (not the Mac or the Watch). */
+    static boolean serves(Device d) {
+        return d == Device.PHONE || d == Device.PAD;
+    }
+
     static File home(Context c) {
-        return Device.PHONE.home(c);
+        return device(c).home(c);
+    }
+
+    /** MainActivity's cover (OpenCover), told once the app is open or could not be. */
+    interface Opened {
+        void opened(boolean ok);
+    }
+
+    static volatile Opened onOpened;
+
+    private static void tellOpened(boolean ok) {
+        Opened o = onOpened;
+        if (o != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> o.opened(ok));
+    }
+
+    /** The catalog's app `id`, or null. */
+    static App find(Context c, String id) {
+        if (id == null) return null;
+        for (App a : list(c)) if (id.equals(a.id)) return a;
+        return null;
     }
 
     static File dir(Context c) {
@@ -153,7 +183,7 @@ final class IosApps {
             }
             if (!part.renameTo(whole)) return false;
         }
-        return Installer.quickAction(c, command);
+        return Installer.quickAction(c, device(c), command);
     }
 
     static boolean refresh(Context c) {
@@ -198,7 +228,7 @@ final class IosApps {
                     if (HomeReady.isSince(c, 1500)) {
                         String now = waiting;
                         if (APPLE_ACCOUNT.equals(now)) {
-                            if (appleAccount(c) && now.equals(waiting)) return;
+                            if (appleAccount(c) && now.equals(waiting)) { tellOpened(true); return; }
                             Thread.sleep(500);
                             continue;
                         }
@@ -206,15 +236,16 @@ final class IosApps {
                         if (request(c, "open-request", now, (byte) 'O')) {
                             String answer = awaitAnswer(result, 20000);
                             Log.i(TAG, "open " + now + ": " + answer);
-                            if (answer != null && answer.startsWith("failed"))
-                                toast(c, c.getString(R.string.launcher_open_failed, now, lastLine(answer)));
-                            if (now.equals(waiting)) return;  // else the newer one, at once
+                            boolean failed = answer != null && answer.startsWith("failed");
+                            if (failed) toast(c, c.getString(R.string.launcher_open_failed, now, lastLine(answer)));
+                            if (now.equals(waiting)) { tellOpened(!failed); return; }  // else the newer one, at once
                             continue;
                         }
                     }
                     Thread.sleep(500);
                 }
                 toast(c, c.getString(R.string.launcher_open_timeout));
+                tellOpened(false);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             } finally {

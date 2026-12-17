@@ -418,7 +418,10 @@
     <string name="launcher_empty">Belum ada aplikasi iPhone</string>
     <string name="launcher_empty_detail">Instal IPA arm64 yang tidak terenkripsi (dibuat untuk iOS 16 atau lebih baru). Aplikasi muncul di sini setelah iOS selesai menginstalnya.</string>
     <string name="launcher_not_listed">iOS mendaftar aplikasinya saat berjalan: buka Tampilkan iOS sekali untuk mengisi daftar ini.</string>
-    <string name="launcher_wrong_device">Launcher ini membuka aplikasi iPhone. Ganti perangkat ke iPhone di Pengaturan.</string>
+    <string name="launcher_wrong_device">Launcher ini membuka aplikasi iPhone dan iPad. Ganti perangkat ke iPhone atau iPad di Pengaturan.</string>
+    <string name="launcher_open_app">Buka aplikasi</string>
+    <string name="launcher_open_app_title">Buka aplikasi</string>
+    <string name="launcher_opening">Menyalakan iOS di belakang…</string>
     <string name="launcher_open_failed">Tidak bisa membuka %1$s: %2$s</string>
     <string name="launcher_open_timeout">iOS belum selesai menyala tepat waktu untuk membuka aplikasi.</string>
     <string name="launcher_action_open">Buka</string>

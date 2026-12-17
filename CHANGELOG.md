@@ -3,6 +3,18 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.5.0] - 2026-12-17
+
+### Added
+- **Open app** on the launcher's page, between *Install IPA* and *Show iOS*: pick an installed
+  app and it opens straight away. Where iOS is not running, it starts behind a cover with the
+  app's icon and name, so neither the boot nor the Home Screen shows; the cover lifts once iOS
+  has opened the app (a tap lifts it sooner). The app still runs inside iOS, which starts as a
+  whole underneath: an iPhone or iPad app needs it.
+- The launcher works for the iPad too (Settings → device iPad): its apps, icons, open,
+  shortcuts, backup and uninstall go to iPadOS's own root. The status line names the device
+  that is set, not always the iPhone.
+
 ## [0.4.1] - 2026-12-17
 
 ### Added
