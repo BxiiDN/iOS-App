@@ -39,7 +39,12 @@ jobs:
           "$BT/aapt2" compile --dir app/res -o "$O/res.zip"
           "$BT/aapt2" link -o "$O/base.apk" -I "$JAR" --manifest app/AndroidManifest.xml --java "$O/gen" \
             --version-code 1 --version-name check "$O/res.zip"
-          javac --release 8 -Xlint:-options -cp "$JAR" -d "$O/classes" $(find app/src "$O/gen" -name '*.java')
+          # As scripts/build-apk.sh: the hidden API stubs and the runtime jars (Shizuku and others).
+          mkdir -p "$O/hidden-classes"
+          [ -d app/hidden-api ] && javac --release 8 -Xlint:-options -cp "$JAR" -d "$O/hidden-classes" $(find app/hidden-api -name '*.java')
+          CP="$JAR:$O/hidden-classes"
+          for rj in app/libs/runtime/*.jar; do [ -f "$rj" ] && CP="$CP:$rj"; done
+          javac --release 8 -Xlint:-options -cp "$CP" -d "$O/classes" $(find app/src "$O/gen" -name '*.java')
       - name: Launcher host tests
         run: |
           mkdir -p build/host/java-classes
