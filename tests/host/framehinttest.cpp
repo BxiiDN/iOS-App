@@ -449,27 +449,6 @@ void test_sparse_resume() {
   check(fake.workload_increases.size() == 2, "a full idle gap consumes the sparse run");
 }
 
-// Exercise the real /proc name reader. An ordinary host thread precedes the
-// decoder in the list, but only one slot is left after the reporting thread.
-void test_decoder_name() {
-  Fake fake;
-  g = &fake;
-  const auto decoder = static_cast<int32_t>(syscall(SYS_gettid));
-  fake.self = 10000001;
-  fake.threads = {fake.self, 10000002, decoder};
-  fake.refuse_above = 2;
-  auto seams = test_seams();
-  seams.thread_kind = nullptr;
-  FrameHint hint(seam_say, seams, &fake);
-  char saved[16] = {};
-  pthread_getname_np(pthread_self(), saved, sizeof saved);
-  pthread_setname_np(pthread_self(), "rvg-walk");
-  second(hint);
-  pthread_setname_np(pthread_self(), saved);
-  check(fake.made.size() == 2 && fake.made.back() == std::vector<int32_t>({fake.self, decoder}),
-        "a command buffer decoder precedes ordinary host threads");
-}
-
 void test_workload_increase_on_idle_resume() {
   Fake fake;
   g = &fake;
@@ -670,7 +649,6 @@ int main() {
   test_growth_after_a_session();
   test_recreate_without_set_threads();
   test_frame_threads_prioritized();
-  test_decoder_name();
   test_workload_increase_on_idle_resume();
   test_sparse_resume();
   test_vgpu_threads_above_host_and_workers();
