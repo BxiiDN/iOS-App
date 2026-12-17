@@ -112,7 +112,7 @@ public final class LauncherActivity extends Activity {
         render();
         watchCatalog();
         worker.execute(() -> {
-            boolean now = !Setup.needed(this) && Device.current(this) == Device.PHONE && Kernel.running(this);
+            boolean now = !Setup.needed(this) && IosApps.serves(Device.current(this)) && Kernel.running(this);
             running = now;
             if (now) IosApps.refresh(this);  // iOS lists its apps anew: an uninstall from its Home Screen shows here
             main.post(this::renderStatus);
@@ -148,7 +148,7 @@ public final class LauncherActivity extends Activity {
     // ---- the page ----
 
     private void renderStatus() {
-        Device d = Device.PHONE;
+        Device d = IosApps.device(this);
         if (Setup.needed(this)) status.setText(R.string.launcher_status_setup);
         else status.setText(getString(running ? R.string.launcher_status_running : R.string.launcher_status_stopped,
                 d.version, d.name));
@@ -161,6 +161,7 @@ public final class LauncherActivity extends Activity {
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.setPadding(0, ui.dp(4), 0, ui.dp(12));
         action(actions, getString(R.string.launcher_install), true, v -> InstallActivity.pick(this));
+        action(actions, getString(R.string.launcher_open_app), true, v -> chooseApp());
         action(actions, getString(R.string.launcher_show_ios), false, v -> showIos());
         action(actions, getString(R.string.launcher_settings), false,
                 v -> startActivity(new Intent(this, SettingsActivity.class)));
@@ -169,12 +170,12 @@ public final class LauncherActivity extends Activity {
         if (Setup.needed(this)) {
             LinearLayout card = ui.card(body, getString(R.string.launcher_setup_button));
             ui.noteRow(card, getString(R.string.launcher_status_setup),
-                    getString(R.string.launcher_setup_detail, Device.PHONE.version, Device.PHONE.name));
+                    getString(R.string.launcher_setup_detail, IosApps.device(this).version, IosApps.device(this).name));
             Button go = ui.button(body, getString(R.string.launcher_setup_button), v -> showIos());
             ui.primary(go);
             return;
         }
-        if (Device.current(this) != Device.PHONE) {
+        if (!IosApps.serves(Device.current(this))) {
             ui.paragraph(body, getString(R.string.launcher_wrong_device));
             return;
         }
@@ -276,6 +277,66 @@ public final class LauncherActivity extends Activity {
             return true;
         });
         return c;
+    }
+
+    /**
+     * "Open app": the installed apps to pick one from; the one picked opens straight away, iOS
+     * starting behind a cover with its icon where it is not running (MainActivity, OpenCover).
+     */
+    private void chooseApp() {
+        if (Setup.needed(this)) { showIos(); return; }
+        if (!IosApps.serves(Device.current(this))) {
+            IosApps.toast(this, getString(R.string.launcher_wrong_device));
+            return;
+        }
+        List<IosApps.App> apps = IosApps.list(this);
+        if (apps.isEmpty()) {
+            IosApps.toast(this, getString(IosApps.catalogTime(this) == 0 ? R.string.launcher_not_listed : R.string.launcher_empty_detail));
+            return;
+        }
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(ui.dp(8), ui.dp(8), ui.dp(8), ui.dp(8));
+        scroll.addView(list);
+        AlertDialog dialog = new AlertDialog.Builder(this, R.style.Idroid_Dialog)
+                .setTitle(R.string.launcher_open_app_title)
+                .setView(scroll)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        for (IosApps.App a : apps) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(ui.dp(12), ui.dp(8), ui.dp(12), ui.dp(8));
+            ImageView icon = new ImageView(this);
+            Bitmap b = IosApps.icon(this, a);
+            if (b != null) icon.setImageBitmap(b);
+            else icon.setImageResource(R.drawable.ic_launcher_monochrome);
+            icon.setClipToOutline(true);
+            GradientDrawable shape = new GradientDrawable();
+            shape.setCornerRadius(ui.dp(10));
+            shape.setColor(ui.card);
+            icon.setBackground(shape);
+            icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            row.addView(icon, new LinearLayout.LayoutParams(ui.dp(44), ui.dp(44)));
+            TextView name = new TextView(this);
+            name.setText(a.label());
+            name.setTextSize(16);
+            name.setTextColor(ui.textPrimary);
+            name.setSingleLine();
+            name.setEllipsize(TextUtils.TruncateAt.END);
+            name.setPadding(ui.dp(14), 0, 0, 0);
+            row.addView(name, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+            row.setBackgroundResource(android.R.drawable.list_selector_background);
+            row.setContentDescription(a.label());
+            row.setOnClickListener(v -> {
+                dialog.dismiss();
+                IosApps.open(this, a.id);
+            });
+            list.addView(row);
+        }
+        dialog.show();
     }
 
     private void showIos() {

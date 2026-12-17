@@ -435,7 +435,10 @@
     <string name="launcher_empty">No iPhone apps yet</string>
     <string name="launcher_empty_detail">Install an unencrypted arm64 IPA (built for iOS 16 or later). It appears here once iOS has installed it.</string>
     <string name="launcher_not_listed">iOS lists its apps while it runs: open Show iOS once to fill this list.</string>
-    <string name="launcher_wrong_device">The launcher opens iPhone apps. Switch the device to iPhone in Settings.</string>
+    <string name="launcher_wrong_device">The launcher opens iPhone and iPad apps. Switch the device to iPhone or iPad in Settings.</string>
+    <string name="launcher_open_app">Open app</string>
+    <string name="launcher_open_app_title">Open an app</string>
+    <string name="launcher_opening">Starting iOS in the background…</string>
     <string name="launcher_open_failed">Could not open %1$s: %2$s</string>
     <string name="launcher_open_timeout">iOS did not finish starting in time to open the app.</string>
     <string name="launcher_action_open">Open</string>

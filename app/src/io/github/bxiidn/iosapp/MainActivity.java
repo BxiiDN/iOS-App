@@ -362,7 +362,7 @@ public final class MainActivity extends Activity {
         if (device == Device.PHONE || device == Device.PAD) lock = new IosLock(this);
         if (savedInstanceState == null) handleQuickActions(getIntent());
         else pendingQuickActions = savedInstanceState.getBoolean("pending_quick_actions", false);
-        if (savedInstanceState == null && device == Device.PHONE) IosApps.handleOpenIntent(this, getIntent());  // the launcher's app
+        if (savedInstanceState == null && IosApps.serves(device)) openApp(getIntent());  // the launcher's app
         UpdateCheck.onLaunch(this);  // a newer release on GitHub: offered in a dialog
     }
 
@@ -376,7 +376,18 @@ public final class MainActivity extends Activity {
         if (hasWindowFocus()) GuestClipboard.onPanelFocus(this);
         Installer.handle(this, intent);
         handleQuickActions(intent);
-        if (Device.current(this) == Device.PHONE) IosApps.handleOpenIntent(this, intent);  // the launcher's app
+        if (IosApps.serves(Device.current(this))) openApp(intent);  // the launcher's app
+    }
+
+    /**
+     * The launcher's "open this app": a cover with the app's icon hides the boot and the Home
+     * Screen (OpenCover) until iOS has opened the app, which IosApps asks for once it is up.
+     */
+    private void openApp(android.content.Intent intent) {
+        if (intent == null || !IosApps.ACTION_OPEN.equals(intent.getAction())) return;
+        String id = intent.getStringExtra(IosApps.EXTRA_OPEN);
+        if (OpenCover.wanted(this)) OpenCover.show(this, IosApps.find(this, id));
+        IosApps.handleOpenIntent(this, intent);
     }
 
     private void handleQuickActions(android.content.Intent intent) {
