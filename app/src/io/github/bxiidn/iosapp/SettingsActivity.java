@@ -1977,7 +1977,7 @@ public final class SettingsActivity extends Activity {
         ui.choose(getString(R.string.settings_gpu_driver), labels, selected, which -> {
             modes.get(which).save(this);
             render();
-            if (modes[which] != current) offerRestart();
+            if (modes.get(which) != current) offerRestart();
         });
     }
 
