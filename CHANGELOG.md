@@ -3,6 +3,24 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.6.0] - 2026-12-21
+
+### Changed
+- **Runtime updated to iDroid `main` of 2026-12-21** (448 commits after 0.5.0's), with iOS
+  App's launcher and Open app, lock, iPad fill, GPU switch, Xiaomi Pad 6 profile, names, icon,
+  signing and releases kept. Among them, for the Xiaomi Pad 6 (Snapdragon 870, Adreno 650):
+  - Turnip on Adreno 6xx takes ordered input attachments instead of bare feedback-loop
+    rendering, the path iDroid made for the extended-range blends that once stopped
+    backboardd at boot; 16-bit storage is optional for Adreno 6xx; PencilKit strokes on Adreno;
+    the queue drained after compute writes on Adreno.
+  - SpringBoard tried on the faster cores before the first swap; frame hints that rank busy GPU
+    workers and count apps' main threads; a swap presented once its writers are submitted;
+    cold-boot pipeline cache rewrites throttled; iOS backs off from processes it restarts after
+    every memory-pressure kill.
+  - Gamepads, Bluetooth audio and devices, keyboard and mouse, ambient light, a GPU busy figure
+    for Activity Monitor, the App cryptex (Safari's settings), many kernel and app fixes.
+- iDroid #1963, carried since 0.2.2, is dropped: iDroid's own Turnip path above replaces it.
+
 ## [0.5.0] - 2026-12-17
 
 ### Added

@@ -128,8 +128,15 @@ jobs:
               .github/scripts/*)
                 scripts=true ;;
             esac
+            # Host Python fixtures also exercise sources that need another job above.
             case "$f" in
-              scripts/*.sh|gpu/*.sh) bash32=true ;;
+              app/src/io/github/bxiidn/iosapp/Gpu.java|app/src/io/github/bxiidn/iosapp/NetworkLink.java|app/src/io/github/bxiidn/iosapp/PanelView.java|\
+              fw/isa_census.py|gpu/host/*|guest/dns/idroid-dns.c|kernel/*|\
+              tests/host/queuewaiterstest.cpp|tests/host/surfacewritestest.cpp)
+                host_py=true ;;
+            esac
+            case "$f" in
+              scripts/*.sh|gpu/*.sh|docker/*.sh) bash32=true ;;
             esac
           done <<< "$FILES"
           echo "plan: changed files:"
@@ -164,7 +171,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD":/r:ro bash:3.2 bash -c '
             status=0
-            for f in $(find /r/scripts /r/gpu -name "*.sh"); do bash -n "$f" || status=1; done
+            for f in $(find /r/scripts /r/gpu /r/docker -name "*.sh"); do bash -n "$f" || status=1; done
             exit $status'
       - name: SurfaceFlinger timestamp tests
         if: needs.plan.outputs.gpu_perf == 'true'
@@ -178,6 +185,7 @@ jobs:
           mkdir -p build/host/java-classes
           javac --release 8 -encoding UTF-8 -Xlint:all -Xlint:-options -d build/host/java-classes \
             app/src/io/github/bxiidn/iosapp/PhoneDisplay.java tests/android/PhoneDisplayTest.java \
+            app/src/io/github/bxiidn/iosapp/RealPath.java \
             app/src/io/github/bxiidn/iosapp/SileoBootstrap.java app/src/io/github/bxiidn/iosapp/SileoDownload.java \
             tests/host/SileoBootstrapTest.java \
             app/src/io/github/bxiidn/iosapp/PosterCache.java tests/android/PosterCacheTest.java \
@@ -187,6 +195,10 @@ jobs:
             tests/host/MacKeyMapCharTest.java \
             app/src/io/github/bxiidn/iosapp/ExternalTrackpad.java tests/android/ExternalTrackpadTest.java \
             app/src/io/github/bxiidn/iosapp/AvcProtocol.java tests/android/AvcProtocolTest.java \
+            app/src/io/github/bxiidn/iosapp/BluetoothDiscovery.java tests/android/BluetoothDiscoveryTest.java \
+            app/src/io/github/bxiidn/iosapp/BluetoothAttributes.java tests/android/BluetoothAttributesTest.java \
+            app/src/io/github/bxiidn/iosapp/BluetoothSbc.java app/src/io/github/bxiidn/iosapp/BluetoothSink.java \
+            tests/android/BluetoothSinkTest.java \
             app/src/io/github/bxiidn/iosapp/TorchLinkState.java tests/host/TorchLinkTest.java \
             app/src/io/github/bxiidn/iosapp/FirmwareChunkLog.java tests/host/FirmwareChunkLogTest.java \
             app/src/io/github/bxiidn/iosapp/FirmwareConnections.java tests/host/FirmwareConnectionsTest.java \
@@ -197,14 +209,18 @@ jobs:
             app/src/io/github/bxiidn/iosapp/BundleAssets.java tests/host/BundleAssetsTest.java \
             app/src/io/github/bxiidn/iosapp/FirmwareRange.java tests/host/FirmwareRangeTest.java \
             app/src/io/github/bxiidn/iosapp/PanelOutbox.java tests/host/PanelOutboxTest.java \
+            app/src/io/github/bxiidn/iosapp/PanelOutput.java tests/host/PanelOutputTest.java \
             app/src/io/github/bxiidn/iosapp/VolumeKeys.java tests/android/VolumeKeysTest.java \
             app/src/io/github/bxiidn/iosapp/OrientationLockSyncState.java tests/host/OrientationLockSyncTest.java \
             app/src/io/github/bxiidn/iosapp/IosFileTree.java tests/host/IosFileTreeTest.java \
+            app/src/io/github/bxiidn/iosapp/SendToAndroidState.java tests/host/SendToAndroidStateTest.java \
             app/src/io/github/bxiidn/iosapp/FirmwareStaging.java tests/host/FirmwareStagingTest.java \
             app/src/io/github/bxiidn/iosapp/AppCrashes.java tests/android/AppCrashesTest.java \
             app/src/io/github/bxiidn/iosapp/GpuCacheKey.java tests/android/GpuCacheKeyTest.java \
+            app/src/io/github/bxiidn/iosapp/LocalSocketInput.java tests/android/LocalSocketInputTest.java \
             app/src/io/github/bxiidn/iosapp/BootWait.java tests/android/BootWaitTest.java \
             app/src/io/github/bxiidn/iosapp/BootStats.java tests/android/BootStatsTest.java \
+            app/src/io/github/bxiidn/iosapp/CameraSelection.java tests/android/CameraSelectionTest.java \
             app/src/io/github/bxiidn/iosapp/CameraYuv.java tests/android/CameraYuvTest.java \
             app/src/io/github/bxiidn/iosapp/ExitSummary.java tests/android/ExitSummaryTest.java \
             app/src/io/github/bxiidn/iosapp/HapticDetector.java tests/android/HapticDetectorTest.java \
@@ -212,15 +228,19 @@ jobs:
             app/src/io/github/bxiidn/iosapp/UpdateSite.java app/src/io/github/bxiidn/iosapp/UpdateFeed.java \
             tests/android/UpdateSiteTest.java tests/android/UpdateFeedTest.java \
             app/src/io/github/bxiidn/iosapp/NetworkSummary.java tests/host/NetworkSummaryTest.java \
+            app/src/io/github/bxiidn/iosapp/PhantomGuide.java tests/android/PhantomGuideTest.java \
             app/src/io/github/bxiidn/iosapp/IpaInfo.java tests/host/IpaInfoTest.java \
             app/src/io/github/bxiidn/iosapp/Redact.java tests/host/RedactTest.java
-          for cls in SileoBootstrapTest PhoneDisplayTest PosterCacheTest MacDesktopTest ScrollPacingTest MacKeyMapTest \
-                     ExternalTrackpadTest AvcProtocolTest TorchLinkTest FirmwareChunkLogTest \
+          for cls in IpaInfoTest RedactTest SileoBootstrapTest PhoneDisplayTest PosterCacheTest MacDesktopTest ScrollPacingTest MacKeyMapTest \
+                     ExternalTrackpadTest AvcProtocolTest BluetoothDiscoveryTest BluetoothAttributesTest \
+                     BluetoothSinkTest TorchLinkTest FirmwareChunkLogTest \
                      FirmwareConnectionsTest IpaSpaceTest IpaPayloadTest \
-                     InstallJobsTest MotionAxesTest BundleAssetsTest FirmwareRangeTest PanelOutboxTest VolumeKeysTest \
-                     OrientationLockSyncTest IosFileTreeTest FirmwareStagingTest AppCrashesTest \
-                     BootStatsTest GpuCacheKeyTest BootWaitTest CameraYuvTest ExitSummaryTest HapticDetectorTest NetworkReportTest \
-                     UpdateSiteTest UpdateFeedTest NetworkSummaryTest MacKeyMapCharTest IpaInfoTest RedactTest; do
+                     InstallJobsTest MotionAxesTest BundleAssetsTest FirmwareRangeTest PanelOutboxTest PanelOutputTest \
+                     VolumeKeysTest OrientationLockSyncTest IosFileTreeTest SendToAndroidStateTest FirmwareStagingTest \
+                     AppCrashesTest \
+                     CameraSelectionTest \
+                     BootStatsTest GpuCacheKeyTest LocalSocketInputTest BootWaitTest CameraYuvTest ExitSummaryTest HapticDetectorTest NetworkReportTest \
+                     UpdateSiteTest UpdateFeedTest NetworkSummaryTest MacKeyMapCharTest PhantomGuideTest; do
             java -cp build/host/java-classes "io.github.bxiidn.iosapp.$cls"
           done
           ANDROID_JAR="$(ls "$ANDROID_HOME"/platforms/android-*/android.jar | sort -V | tail -1)"
