@@ -294,6 +294,15 @@ public final class SetupActivity extends Activity {
         detail.setTextColor(GREY);
         detail.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         words.addView(detail);
+        if (d == Device.DUO) {
+            // iOS App: said before the download, not after it.
+            TextView note = new TextView(this);
+            note.setText(R.string.duo_experimental);
+            note.setTextColor(GREY);
+            note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            note.setPadding(0, dp(4), 0, 0);
+            words.addView(note);
+        }
         row.addView(words, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         TextView mark = new TextView(this);
         mark.setText(chosen ? "✓" : "");

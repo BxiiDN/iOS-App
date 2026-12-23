@@ -9,4 +9,5 @@
     <string name="lock_button">Tombol kunci</string>
     <string name="lock_button_detail">Gembok yang bisa digeser di tepi layar. Diketuk, Android menyematkan iOS di layar, jadi gestur dari pojok dan dari bawah tetap di iOS. Ketuk lagi untuk membuka kunci.</string>
     <string name="lock_button_help">Kuncinya memakai Sematkan aplikasi milik Android: Android bertanya sekali apakah mau menyematkan. Saat terkunci, Home, Terbaru dan panel notifikasi tidak keluar dari iOS, dan gestur kembali dari tepi tetap di iOS. Untuk membuka, ketuk gembok, atau pakai cara Android sendiri (usap ke atas lalu tahan, atau tahan Kembali dan Ringkasan). Selama terkunci, gembok tetap tampil walau sakelar ini mati.</string>
+    <string name="duo_experimental">Percobaan: iOS-nya dibuat untuk prosesor yang lebih baru dari semua perangkat Android, jadi bisa saja tidak mau menyala di perangkatmu. Perlu 55 GB ruang kosong dan dipasang terpisah, jadi perangkat lain yang sudah terpasang tidak berubah.</string>
 </resources>

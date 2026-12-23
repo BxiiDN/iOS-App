@@ -9,4 +9,5 @@
     <string name="lock_button">Lock button</string>
     <string name="lock_button_detail">A padlock you can move along the edges. Tapped, Android pins iOS on the screen, so gestures from the corners and the bottom stay in iOS. Tap it again to unlock.</string>
     <string name="lock_button_help">The lock is Android\'s own app pinning: Android asks once whether to pin. Locked, Home, Recents and the notification shade do not leave iOS and a back from the edges stays in iOS. To unlock, tap the padlock, or use Android\'s own way out (swipe up and hold, or hold Back and Overview). While locked the padlock stays on the screen even with this switch off.</string>
+    <string name="duo_experimental">Experimental: its iOS is built for a newer processor than any Android device has, and may not start on yours. It needs 55 GB free and is installed beside your other devices, which stay as they are.</string>
 </resources>
