@@ -32,7 +32,8 @@ import java.util.Locale;
  * again, 'P' Settings at the Apple Account pane).
  *
  * The launcher is the iPhone's (Device.PHONE, iOS 27.2.1 for iPhone14,7) or, where Settings
- * chose it, the iPad's (Device.PAD): the same installer daemon serves each one's own root.
+ * chose it, the iPad's (Device.PAD) or an iPhone Duo's (Device.DUO): the same installer daemon
+ * serves each one's own root.
  */
 final class IosApps {
     private static final String TAG = "IosApps";
@@ -65,14 +66,15 @@ final class IosApps {
 
     private IosApps() {}
 
-    /** The device whose apps the launcher shows: the iPad where Settings chose it, else the iPhone. */
+    /** The device whose apps the launcher shows: the iPad or iPhone Duo where Settings chose it, else the iPhone. */
     static Device device(Context c) {
-        return Device.current(c) == Device.PAD ? Device.PAD : Device.PHONE;
+        Device d = Device.current(c);
+        return serves(d) ? d : Device.PHONE;
     }
 
-    /** The launcher serves the iPhone and the iPad (not the Mac or the Watch). */
+    /** The launcher serves the iPhone, the iPhone Duo and the iPad (not the Mac, the Watch and the others). */
     static boolean serves(Device d) {
-        return d == Device.PHONE || d == Device.PAD;
+        return d.ios();
     }
 
     static File home(Context c) {

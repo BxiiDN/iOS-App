@@ -241,7 +241,8 @@ jobs:
             app/src/io/github/bxiidn/iosapp/LockScreen.java tests/android/LockScreenTest.java \
             app/src/io/github/bxiidn/iosapp/CellularMapping.java tests/android/CellularMappingTest.java \
             app/src/io/github/bxiidn/iosapp/IpaInfo.java tests/host/IpaInfoTest.java \
-            app/src/io/github/bxiidn/iosapp/Redact.java tests/host/RedactTest.java
+            app/src/io/github/bxiidn/iosapp/Redact.java tests/host/RedactTest.java \
+            app/src/io/github/bxiidn/iosapp/DuoTurns.java tests/android/DuoTurnsTest.java
           for cls in IpaInfoTest RedactTest SileoBootstrapTest PhoneDisplayTest AudioCatchUpTest PosterCacheTest IconCacheTest MacDesktopTest ScrollPacingTest MacKeyMapTest \
                      ExternalTrackpadTest AvcProtocolTest BluetoothDiscoveryTest BluetoothAttributesTest \
                      BluetoothSinkTest BluetoothHandoffTest TorchLinkTest FirmwareChunkLogTest \
@@ -251,7 +252,7 @@ jobs:
                      AppCrashesTest \
                      CameraSelectionTest \
                      BootStatsTest GpuCacheKeyTest LocalSocketInputTest BootWaitTest CameraYuvTest ExitSummaryTest HapticDetectorTest RichTapWorkerTest NetworkReportTest \
-                     UpdateSiteTest UpdateFeedTest NetworkSummaryTest ThermalSnapshotTest MacKeyMapCharTest PhantomGuideTest LockScreenTest CellularMappingTest; do
+                     UpdateSiteTest UpdateFeedTest NetworkSummaryTest ThermalSnapshotTest MacKeyMapCharTest PhantomGuideTest LockScreenTest CellularMappingTest DuoTurnsTest; do
             java -cp build/host/java-classes "io.github.bxiidn.iosapp.$cls"
           done
           ANDROID_JAR="$(ls "$ANDROID_HOME"/platforms/android-*/android.jar | sort -V | tail -1)"

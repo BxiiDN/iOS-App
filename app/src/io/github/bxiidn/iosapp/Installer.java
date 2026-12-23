@@ -318,7 +318,7 @@ final class Installer {
                 } catch (IOException e) {
                     Log.w(TAG, "cannot keep what " + info.id + " is", e);
                 }
-                if (info.iPadOnly() && Device.current(c) == Device.PHONE) toast(c, c.getString(R.string.ipa_ipad_only, info.name));
+                if (info.iPadOnly() && Device.current(c).iphone()) toast(c, c.getString(R.string.ipa_ipad_only, info.name));
                 return null;
         }
     }
@@ -806,7 +806,7 @@ final class Installer {
     }
 
     static boolean quickAction(Context c, byte command) {
-        return signal(new File(Device.PHONE.home(c), "quick-actions.fifo"), command);
+        return signal(new File(Device.current(c).home(c), "quick-actions.fifo"), command);
     }
 
     /** iOS App's launcher: `command` on `device`'s FIFO (IosApps), where that device's iOS listens. */

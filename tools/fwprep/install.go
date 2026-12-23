@@ -58,6 +58,7 @@ const (
 	phoneDevice = "iPhone14,7"
 	macDevice   = "MacBookAir10,1"
 	tvDevice    = "AppleTV14,1"
+	duoDevice   = "iPhone19,4"
 )
 
 // The firmwares install knows, by device. Device.java lists the same IPSW members.
@@ -76,6 +77,8 @@ var firmwares = map[string]firmwareSet{
 		ota:        "e5684ea174d0f327dbd3b8ecb297520eb0aa24f6d6d0a79facce1273800e80b3.aea",
 		otaSize:    4966055936,
 	},
+	// iPhone Duo (V68AP, T8160): iOS 27.2.1 (24B91034), its own build, laid out as the phone's.
+	duoDevice: {13445557143, "141-28898-100.dmg.aea", 9529458688, "141-28400-104.dmg.aea", 2415919104, "", 0, "DeviceTree.v68ap.im4p", 74522, "", 0},
 }
 
 // members are what install reads of the firmware's IPSW, the device tree first; the

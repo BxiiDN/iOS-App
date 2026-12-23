@@ -509,8 +509,8 @@
     <string name="launcher_install_folder_detail">Pick a folder named Name.app (an unpacked app bundle). It is checked and installed like an IPA.</string>
     <string name="pad_display">Display</string>
     <string name="pad_fill">Fill the screen</string>
-    <string name="pad_fill_on">iPadOS fills the screen to its edges, stretched slightly where the two shapes nearly match (the Xiaomi Pad 6 and the iPad mini: 5%).</string>
-    <string name="pad_fill_off">iPadOS keeps the iPad\'s own shape, with black bars where the screen\'s differs.</string>
+    <string name="pad_fill_on">The picture fills the screen to its edges, stretched a little where the two shapes are close (on the Xiaomi Pad 6: about 5 percent for the iPad mini, 12 percent for the iPhone Duo).</string>
+    <string name="pad_fill_off">The picture keeps the device\'s own shape, with black bars where the screen\'s differs.</string>
     <string name="settings_turnip_restart">Restart iOS now?</string>
     <string name="settings_turnip_restart_detail">GPU settings are used from the next start of iOS. Closing the app leaves iOS running in the background, so it has to restart. Open apps in iOS are closed.</string>
     <string name="settings_turnip_restart_now">Restart now</string>

@@ -3,6 +3,24 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.8.0] - 2026-12-23
+
+### Added
+- **iPhone Duo (experimental)** as a device beside the iPhone and the iPad, with its own build of
+  iOS 27.2.1 (24B91034) downloaded from Apple and kept in its own folder, so an installed iPhone
+  or iPad is not touched. It is iDroid's open pull request #2456 by tiiime: the Armv9.5
+  instructions its firmware has (PAuth_LR, CPA, CSSC) are rewritten for processors without them.
+- On a tablet with one screen, such as the Xiaomi Pad 6, iOS App shows the Duo's **inner display**,
+  opened flat, and *Fill the screen* stretches it to the edges (about 12% on the Pad 6; off, it
+  keeps its shape between black bars).
+- The launcher, Open app, shortcuts, backup and the lock work for the Duo as for the iPhone.
+
+### Known limits
+- Not known to start on Armv8.2 processors such as the Xiaomi Pad 6's Snapdragon 870: its author
+  ran it on a Xiaomi 18 Fold alone. The setup page says so before the download.
+- Its picture comes over the panel link, not the GPU's direct display path the iPad has: slower.
+- The pull request's Mali heap texture patch is left out; iDroid's own #4513 covers most of it.
+
 ## [0.7.0] - 2026-12-23
 
 ### Changed
