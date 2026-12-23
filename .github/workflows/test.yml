@@ -101,7 +101,7 @@ jobs:
           while IFS= read -r f; do
             case "$f" in
               .github/workflows/test.yml) all "workflow changed" ;;
-              kernel/*|CMakeLists.txt|scripts/build.sh)
+              kernel/*|guest/installer/adhoc_sign.h|CMakeLists.txt|scripts/build.sh)
                 guest=true; bench=true; host=true ;;
               scripts/bench-compare.py)
                 guest=true; bench=true; host_py=true ;;
@@ -130,8 +130,10 @@ jobs:
             esac
             # Host Python fixtures also exercise sources that need another job above.
             case "$f" in
+              app/src/io/github/bxiidn/iosapp/BluetoothInquiry.java|app/src/io/github/bxiidn/iosapp/BluetoothDiscovery.java|\
+              app/src/io/github/bxiidn/iosapp/CarPlay.java|app/src/io/github/bxiidn/iosapp/CarPlayRoute.java|\
               app/src/io/github/bxiidn/iosapp/Gpu.java|app/src/io/github/bxiidn/iosapp/NetworkLink.java|app/src/io/github/bxiidn/iosapp/PanelView.java|\
-              fw/isa_census.py|gpu/host/*|guest/dns/idroid-dns.c|kernel/*|\
+              app/src/io/github/bxiidn/iosapp/WifiLink.java|fw/isa_census.py|gpu/host/*|guest/dns/idroid-dns.c|kernel/*|\
               tests/host/queuewaiterstest.cpp|tests/host/surfacewritestest.cpp)
                 host_py=true ;;
             esac
@@ -185,10 +187,12 @@ jobs:
           mkdir -p build/host/java-classes
           javac --release 8 -encoding UTF-8 -Xlint:all -Xlint:-options -d build/host/java-classes \
             app/src/io/github/bxiidn/iosapp/PhoneDisplay.java tests/android/PhoneDisplayTest.java \
+            app/src/io/github/bxiidn/iosapp/AudioCatchUp.java tests/android/AudioCatchUpTest.java \
             app/src/io/github/bxiidn/iosapp/RealPath.java \
             app/src/io/github/bxiidn/iosapp/SileoBootstrap.java app/src/io/github/bxiidn/iosapp/SileoDownload.java \
             tests/host/SileoBootstrapTest.java \
             app/src/io/github/bxiidn/iosapp/PosterCache.java tests/android/PosterCacheTest.java \
+            app/src/io/github/bxiidn/iosapp/IconCache.java tests/android/IconCacheTest.java \
             app/src/io/github/bxiidn/iosapp/MacDesktop.java tests/android/MacDesktopTest.java \
             app/src/io/github/bxiidn/iosapp/ScrollPacing.java tests/android/ScrollPacingTest.java \
             app/src/io/github/bxiidn/iosapp/MacKeyMap.java tests/android/MacKeyMapTest.java \
@@ -198,7 +202,9 @@ jobs:
             app/src/io/github/bxiidn/iosapp/BluetoothDiscovery.java tests/android/BluetoothDiscoveryTest.java \
             app/src/io/github/bxiidn/iosapp/BluetoothAttributes.java tests/android/BluetoothAttributesTest.java \
             app/src/io/github/bxiidn/iosapp/BluetoothSbc.java app/src/io/github/bxiidn/iosapp/BluetoothSink.java \
+            app/src/io/github/bxiidn/iosapp/BluetoothRfcomm.java app/src/io/github/bxiidn/iosapp/BluetoothRfcommClient.java \
             tests/android/BluetoothSinkTest.java \
+            app/src/io/github/bxiidn/iosapp/CarPlayRoute.java app/src/io/github/bxiidn/iosapp/BluetoothHandoff.java tests/android/BluetoothHandoffTest.java \
             app/src/io/github/bxiidn/iosapp/TorchLinkState.java tests/host/TorchLinkTest.java \
             app/src/io/github/bxiidn/iosapp/FirmwareChunkLog.java tests/host/FirmwareChunkLogTest.java \
             app/src/io/github/bxiidn/iosapp/FirmwareConnections.java tests/host/FirmwareConnectionsTest.java \
@@ -211,6 +217,7 @@ jobs:
             app/src/io/github/bxiidn/iosapp/PanelOutbox.java tests/host/PanelOutboxTest.java \
             app/src/io/github/bxiidn/iosapp/PanelOutput.java tests/host/PanelOutputTest.java \
             app/src/io/github/bxiidn/iosapp/VolumeKeys.java tests/android/VolumeKeysTest.java \
+            app/src/io/github/bxiidn/iosapp/RimTouch.java tests/android/RimTouchTest.java \
             app/src/io/github/bxiidn/iosapp/OrientationLockSyncState.java tests/host/OrientationLockSyncTest.java \
             app/src/io/github/bxiidn/iosapp/IosFileTree.java tests/host/IosFileTreeTest.java \
             app/src/io/github/bxiidn/iosapp/SendToAndroidState.java tests/host/SendToAndroidStateTest.java \
@@ -224,23 +231,27 @@ jobs:
             app/src/io/github/bxiidn/iosapp/CameraYuv.java tests/android/CameraYuvTest.java \
             app/src/io/github/bxiidn/iosapp/ExitSummary.java tests/android/ExitSummaryTest.java \
             app/src/io/github/bxiidn/iosapp/HapticDetector.java tests/android/HapticDetectorTest.java \
+            app/src/io/github/bxiidn/iosapp/RichTapWorker.java tests/android/RichTapWorkerTest.java \
             app/src/io/github/bxiidn/iosapp/NetworkReport.java tests/android/NetworkReportTest.java \
             app/src/io/github/bxiidn/iosapp/UpdateSite.java app/src/io/github/bxiidn/iosapp/UpdateFeed.java \
             tests/android/UpdateSiteTest.java tests/android/UpdateFeedTest.java \
+            app/src/io/github/bxiidn/iosapp/ThermalSnapshot.java tests/android/ThermalSnapshotTest.java \
             app/src/io/github/bxiidn/iosapp/NetworkSummary.java tests/host/NetworkSummaryTest.java \
             app/src/io/github/bxiidn/iosapp/PhantomGuide.java tests/android/PhantomGuideTest.java \
+            app/src/io/github/bxiidn/iosapp/LockScreen.java tests/android/LockScreenTest.java \
+            app/src/io/github/bxiidn/iosapp/CellularMapping.java tests/android/CellularMappingTest.java \
             app/src/io/github/bxiidn/iosapp/IpaInfo.java tests/host/IpaInfoTest.java \
             app/src/io/github/bxiidn/iosapp/Redact.java tests/host/RedactTest.java
-          for cls in IpaInfoTest RedactTest SileoBootstrapTest PhoneDisplayTest PosterCacheTest MacDesktopTest ScrollPacingTest MacKeyMapTest \
+          for cls in IpaInfoTest RedactTest SileoBootstrapTest PhoneDisplayTest AudioCatchUpTest PosterCacheTest IconCacheTest MacDesktopTest ScrollPacingTest MacKeyMapTest \
                      ExternalTrackpadTest AvcProtocolTest BluetoothDiscoveryTest BluetoothAttributesTest \
-                     BluetoothSinkTest TorchLinkTest FirmwareChunkLogTest \
+                     BluetoothSinkTest BluetoothHandoffTest TorchLinkTest FirmwareChunkLogTest \
                      FirmwareConnectionsTest IpaSpaceTest IpaPayloadTest \
                      InstallJobsTest MotionAxesTest BundleAssetsTest FirmwareRangeTest PanelOutboxTest PanelOutputTest \
-                     VolumeKeysTest OrientationLockSyncTest IosFileTreeTest SendToAndroidStateTest FirmwareStagingTest \
+                     VolumeKeysTest RimTouchTest OrientationLockSyncTest IosFileTreeTest SendToAndroidStateTest FirmwareStagingTest \
                      AppCrashesTest \
                      CameraSelectionTest \
-                     BootStatsTest GpuCacheKeyTest LocalSocketInputTest BootWaitTest CameraYuvTest ExitSummaryTest HapticDetectorTest NetworkReportTest \
-                     UpdateSiteTest UpdateFeedTest NetworkSummaryTest MacKeyMapCharTest PhantomGuideTest; do
+                     BootStatsTest GpuCacheKeyTest LocalSocketInputTest BootWaitTest CameraYuvTest ExitSummaryTest HapticDetectorTest RichTapWorkerTest NetworkReportTest \
+                     UpdateSiteTest UpdateFeedTest NetworkSummaryTest ThermalSnapshotTest MacKeyMapCharTest PhantomGuideTest LockScreenTest CellularMappingTest; do
             java -cp build/host/java-classes "io.github.bxiidn.iosapp.$cls"
           done
           ANDROID_JAR="$(ls "$ANDROID_HOME"/platforms/android-*/android.jar | sort -V | tail -1)"
@@ -295,7 +306,7 @@ jobs:
           esac
           [ "$BASE" != "$(git rev-parse HEAD)" ] || BASE=$(git rev-parse HEAD^)
           echo "base: $(git log -1 --format='%h %s' "$BASE")"
-          TREE=$(git rev-parse "$BASE:kernel" "$BASE:CMakeLists.txt" "$BASE:scripts/build.sh" 2>/dev/null | sha256sum | cut -d' ' -f1)
+          TREE=$(git rev-parse "$BASE:kernel" "$BASE:guest/installer/adhoc_sign.h" "$BASE:CMakeLists.txt" "$BASE:scripts/build.sh" 2>/dev/null | sha256sum | cut -d' ' -f1)
           echo "sha=$BASE" >> "$GITHUB_OUTPUT"
           echo "key=ikernel-base-${NDK_VERSION}-${TREE}" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v6
@@ -330,7 +341,7 @@ jobs:
         id: head-key
         if: github.event_name != 'pull_request'
         run: |
-          TREE=$(git rev-parse HEAD:kernel HEAD:CMakeLists.txt HEAD:scripts/build.sh | sha256sum | cut -d' ' -f1)
+          TREE=$(git rev-parse HEAD:kernel HEAD:guest/installer/adhoc_sign.h HEAD:CMakeLists.txt HEAD:scripts/build.sh | sha256sum | cut -d' ' -f1)
           echo "key=ikernel-base-${NDK_VERSION}-${TREE}" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v6
         id: head-cache

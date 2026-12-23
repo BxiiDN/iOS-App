@@ -3,6 +3,23 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.7.0] - 2026-12-23
+
+### Changed
+- **Runtime updated to iDroid `main` of 2026-12-23** (178 commits after 0.6.0's), with iOS
+  App's launcher and Open app, lock, iPad fill, GPU switch, Xiaomi Pad 6 profile, names, icon,
+  signing and releases kept. Among them:
+  - **App Library:** the backdrop's alpha plane is kept when it is read through an XR10 view of
+    the surface (iDroid #4099, fixes #3424), the background iOS App saw broken on the Pad 6.
+  - iPhone: apps fill a phone screen of a size no iPhone has (#4460), an Immersive layout for
+    tall phones, a fixed iPhone 14 layout, an optional iOS Lock Screen on leaving and returning.
+  - Swaps paced to the live refresh rate under a cap such as the Pad 6 profile's 60 Hz (#4240);
+    render threads ranked better for frame hints; busy daemons shed last under memory pressure;
+    guest memory copied in place.
+  - Bad guest pointers answer EFAULT instead of faulting the kernel, across most of it.
+  - iOS sound in the background with media controls, wireless CarPlay, AirPlay mirroring, SIM
+    status in the status bar, Apple TV and HomeView as devices, ten more app languages.
+
 ## [0.6.0] - 2026-12-21
 
 ### Changed
