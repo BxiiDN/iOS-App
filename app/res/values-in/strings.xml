@@ -491,7 +491,7 @@
     <string name="device_cpu_supported">Didukung. %1$s tidak ada di prosesor ini: iOS App menyediakannya (ditulis ulang saat firmware disiapkan, sisanya lewat software), jadi start pertama bisa sedikit lebih lama.</string>
     <string name="pad_display">Layar</string>
     <string name="pad_fill">Penuhi layar</string>
-    <string name="pad_fill_on">Gambar memenuhi layar sampai tepi, sedikit direntangkan bila bentuknya mirip (di Xiaomi Pad 6: iPad mini 5%, iPhone Duo sekitar 12%).</string>
+    <string name="pad_fill_on">Gambar memenuhi layar sampai tepi, sedikit direntangkan bila bentuknya mirip (di Xiaomi Pad 6: iPad mini sekitar 5 persen, iPhone Duo sekitar 12 persen).</string>
     <string name="pad_fill_off">Gambar memakai bentuk asli perangkatnya, dengan garis hitam bila bentuk layar berbeda.</string>
     <string name="settings_turnip_restart">Mulai ulang iOS sekarang?</string>
     <string name="settings_turnip_restart_detail">Pengaturan GPU dipakai mulai iOS menyala berikutnya. Menutup aplikasi tidak mematikan iOS (tetap berjalan di latar belakang), jadi iOS perlu dimulai ulang. Aplikasi yang terbuka di iOS akan ditutup.</string>
