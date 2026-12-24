@@ -296,10 +296,13 @@ int main(int argc, char** argv) {
   if (display) {
     if (!identity::configure_display(display)) usage();
     // 和 --panel 共用显示时序更新，避免缩放后仍上报固件的原始尺寸。
+    // (Not an iPhone Duo's: --panel's size would go to both its panels' timings.)
     const auto& phone = identity::get();
-    iokit::g_panel_width = phone.panel_width;
-    iokit::g_panel_height = phone.panel_height;
-    iokit::g_panel_ppi = phone.panel_ppi;
+    if (!phone.panel2_width) {
+      iokit::g_panel_width = phone.panel_width;
+      iokit::g_panel_height = phone.panel_height;
+      iokit::g_panel_ppi = phone.panel_ppi;
+    }
   }
   // Determine System-volume seal policy once from the host-selected guest root and preserve
   // it across all guest fork/exec calls (never derived from guest Mach-O metadata).

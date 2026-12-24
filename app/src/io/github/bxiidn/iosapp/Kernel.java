@@ -157,6 +157,7 @@ final class Kernel {
         String customSerial = serial(c);
         String bootSerial = resolveBootSerial(defaultSerial(c), customSerial, extra);
         SafeModeNotice.forget(c);
+        if (device == Device.DUO) DuoPicture.prepare(c, home, HomeReady.isSince(c, 0), safe);
         HomeReady.forget(c);  // the new system says again when its Home Screen is up
         OrientationLockSync.forget(c);
         new InstallJobs(home).discardPreviews();
@@ -304,6 +305,10 @@ final class Kernel {
                 cmd.add(islandMode);
             }
         }
+        if (device == Device.DUO && DuoPicture.half() && !PhoneDisplay.overrides(extra)) {
+            cmd.add("--phone-display");
+            cmd.add(DuoPicture.spec());
+        }
         if (cpuDisplay) {
             // Drawn on the CPU there are no GPU options, --refresh included: at most ikernel's
             // default 60, whatever the screen allows, or Settings' refresh rate where lower.
@@ -345,7 +350,7 @@ final class Kernel {
         int beforeExtra = cmd.size();
         cmd.addAll(extra);
         boolean requestsGpu = BootStats.requestsGpu(cmd);
-        if (device.ios()) Locales.reduceTransparency(c, root, cpuDisplay);
+        if (device.ios()) Locales.reduceTransparency(c, root, cpuDisplay || device == Device.DUO && DuoPicture.plain());
         if (program.isEmpty()) cmd.add("/sbin/launchd"); else cmd.addAll(program);
         File ended = new File(home, "ikernel.reboot");
         ended.delete();  // what an earlier system said as it ended

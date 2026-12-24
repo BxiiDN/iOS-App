@@ -3,6 +3,29 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.8.2] - 2026-12-24
+
+From the user's film of 0.8.1 on a Xiaomi Pad 6: Control Center on the iPhone Duo moved once in
+seconds, and showed black blocks.
+
+### Fixed
+- **Black blocks on the iPhone Duo.** A picture the GPU took more than a second over was copied to
+  the screen half drawn, its undrawn tiles black, and stayed so until the next one. The picture
+  before it now stays until the new one is whole (up to ten seconds).
+
+### Changed
+- **iPhone Duo, lighter on the Xiaomi Pad 6.** iOS draws it at 2x instead of 3x, 2.5 million
+  pixels instead of 5.7 at the same layout, with iOS's Reduce Transparency on (no glass blur).
+  Settings > Display > *Picture and speed* has Light, Medium (2x with the glass) and Full (3x);
+  every other device keeps Full unless changed there.
+- On a tablet the GPU's host shows the Duo's picture itself, as it does the iPad's, without a copy
+  on the CPU for every picture.
+- Three starts in a row that do not reach the Home Screen bring back Full and the old way.
+- The Duo's logs carry the GPU's times and each picture that took over a second.
+
+### Not yet known
+- None of this has run on a Pad 6. The iPhone and iPad are drawn as before.
+
 ## [0.8.1] - 2026-12-24
 
 ### Fixed

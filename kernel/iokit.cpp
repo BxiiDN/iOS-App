@@ -2698,6 +2698,11 @@ struct Swap {
 };
 // How long a swap waits for its picture before it is shown as it is.
 constexpr uint32_t kSwapWaitMs = 1000;
+// The longest a swap waits for a picture the panel link is to read. The link copies the
+// surface's memory: read while the GPU still draws it, the tiles not drawn yet are black, and
+// stay so on the screen until the next picture (seconds, on an Adreno 650 with a Duo's Control
+// Center). The picture before it is the better one to show meanwhile.
+constexpr uint32_t kPictureWaitMs = 10000;
 
 // Where a surface's picture rows are, for the panel link: the surface's own, or the colour plane of a
 // 10-bit extended-range BGR plane and an 8-bit alpha one (an iPhone Duo's compositor draws its
@@ -2797,6 +2802,24 @@ bool shows(int display) {
 
 namespace {
 
+// Waits for a picture the panel link reads, kSwapWaitMs at a time. A wait that ends early
+// without its event is no slow GPU but a host that is gone or knows no such event: no more.
+bool wait_whole(uint32_t id, const SwapEvent& e) {
+  const uint64_t from = frames_now_ms();
+  for (;;) {
+    const uint64_t asked = frames_now_ms();
+    const bool come = gpu::event_wait(e.name, e.value, kSwapWaitMs);
+    const uint64_t now = frames_now_ms();
+    if (come || now - asked + 50 < kSwapWaitMs || now - from >= kPictureWaitMs) {
+      static std::atomic<uint32_t> said{0};
+      if (now - from >= kSwapWaitMs && said.fetch_add(1) < 60)
+        logf("framebuffer: swap %u's picture took the GPU %llu ms%s", id, (unsigned long long)(now - from),
+             come ? "" : " and is not whole");
+      return come;
+    }
+  }
+}
+
 void wait_failed(uint32_t id, const SwapEvent& e) {
   ILOG(kMissing, "framebuffer: swap %u is shown before its event %llu reached %llu", id,
        (unsigned long long)e.name, (unsigned long long)e.value);
@@ -2850,8 +2873,10 @@ bool present(uint32_t swap_id, uint32_t surface_id, Swap* swap = nullptr, bool c
     }
   }
   if (swap && result == Result::Separate) {
+    // (The host's own display shows a present after its writers, on the GPU's queue: no longer wait.)
+    const bool by_link = !g_front_on_host.load();
     for (const SwapEvent& e : swap->waits)
-      if (!gpu::event_wait(e.name, e.value, kSwapWaitMs)) wait_failed(swap_id, e);
+      if (!(by_link ? wait_whole(swap_id, e) : gpu::event_wait(e.name, e.value, kSwapWaitMs))) wait_failed(swap_id, e);
   }
   if (!valid) return false;
   if (changed) {
