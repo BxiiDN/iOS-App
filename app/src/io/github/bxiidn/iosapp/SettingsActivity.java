@@ -1627,10 +1627,9 @@ public final class SettingsActivity extends Activity {
                     });
         }
         if (current == Device.DUO) {
-            // iOS App, DuoPicture: how much of the picture the GPU has to draw.
+            // iOS App, DuoPicture: the glass, the dearest part of the picture for the GPU.
             String title = getString(R.string.duo_picture);
-            String[] choices = {getString(R.string.duo_picture_light), getString(R.string.duo_picture_medium),
-                    getString(R.string.duo_picture_full)};
+            String[] choices = {getString(R.string.duo_picture_glass), getString(R.string.duo_picture_plain)};
             int now = DuoPicture.choice(this);
             LinearLayout picture = group(null);
             row(picture, title, choices[now], v -> ui.choose(title, choices, now, which -> {

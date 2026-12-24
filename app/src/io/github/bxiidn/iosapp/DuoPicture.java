@@ -10,33 +10,32 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * iOS App: how the iPhone Duo's picture is drawn, and how it reaches the screen.
- *
- * <p>The inner panel at 3x is 5.7 million pixels, 1.7 times an iPad mini's. On the Xiaomi Pad 6
- * (Adreno 650) one picture of Control Center over the Home Screen took seconds (the user's film of
- * 0.8.1). At 2x the same layout in points has 4/9 of the pixels, and iOS's Reduce Transparency
- * leaves out the glass's blurs, the dearest part of what is left.
+ * iOS App: how the iPhone Duo's picture reaches the screen, and whether its glass is drawn.
  *
  * <p>On a tablet only the inner panel is ever shown, so the GPU's host shows it itself, as it does
  * the iPad's ({@link #direct}); on a foldable the two panels go over the panel link, which copies
  * each picture on the CPU and holds the compositor meanwhile.
  *
- * <p>Neither may cost a device its Duo: where three starts in a row do not reach the Home Screen,
- * the next goes back to 3x over the panel link, until the choice in Settings changes.
+ * <p>The panel stays at the Duo's own 3x. 0.8.2 drew it at 2x on the Xiaomi Pad 6, 4/9 of the
+ * pixels: the Duo's SpringBoard has no such screen, and showed empty icons, a Dock whose icons lay
+ * on one another and a status bar in the wrong places (the user's photos). Reduce Transparency is
+ * iOS's own, a choice in Settings and not the default: its Dock is a black block.
+ *
+ * <p>The direct way may not cost a device its Duo: where three starts in a row do not reach the
+ * Home Screen, the next goes back to the panel link, until the choice in Settings changes.
  */
 final class DuoPicture {
-    static final int LIGHT = 0, MEDIUM = 1, FULL = 2;
-    private static final String PREFS = "duo-display", CHOICE = "picture", LAST = "picture-last";
+    static final int GLASS = 0, PLAIN = 1;
+    private static final String PREFS = "duo-display", CHOICE = "glass", LAST = "picture-last";
     private static final String TRIES = "duo-tries";
     static final int MOST_TRIES = 3;
 
     private DuoPicture() {}
 
-    private static volatile boolean half, plain, direct;  // the running (or starting) boot's
+    private static volatile boolean plain, direct;  // the running (or starting) boot's
 
     static int choice(Context c) {
-        int chosen = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(CHOICE, PadSix.is() ? LIGHT : FULL);
-        return chosen >= LIGHT && chosen <= FULL ? chosen : FULL;
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(CHOICE, GLASS) == PLAIN ? PLAIN : GLASS;
     }
 
     static void choose(Context c, int choice) {
@@ -52,9 +51,7 @@ final class DuoPicture {
         int before = tries(home);
         int now = triesNow(before, reached);
         boolean back = safe || now > MOST_TRIES;
-        int choice = choice(c);
-        half = !back && choice != FULL;
-        plain = !back && choice == LIGHT;
+        plain = !back && choice(c) == PLAIN;
         direct = !back && DuoDisplay.tablet(c);
         if (!safe && now != before) {
             try (FileOutputStream out = new FileOutputStream(new File(home, TRIES))) {
@@ -86,24 +83,11 @@ final class DuoPicture {
         }
     }
 
-    /** Whether this boot draws at 2x. */
-    static boolean half() { return half; }
-
     /** Whether this boot leaves out the glass (iOS's Reduce Transparency). */
     static boolean plain() { return plain; }
 
     /** Whether the GPU's host shows this boot's inner panel itself. */
     static boolean direct() { return direct; }
-
-    static int[] drawn(int[] panel) {
-        return half ? new int[] {DuoTurns.half(panel[0]), DuoTurns.half(panel[1])} : panel;
-    }
-
-    /** kernel/identity.cpp's configure_display: the outer panel at 2x, which sets the inner one's too. */
-    static String spec() {
-        int[] outer = drawn(DuoDisplay.OUTER);
-        return outer[0] + "x" + outer[1] + "@2";
-    }
 
     /** For the diagnostics: how the last boot drew, also where another app process started it. */
     static String last(Context c) {
@@ -111,7 +95,7 @@ final class DuoPicture {
     }
 
     private static String describe() {
-        return (half ? "2x" : "3x") + (plain ? ", reduced transparency" : "")
+        return "3x" + (plain ? ", reduced transparency" : "")
                 + (direct ? ", shown by the GPU's host" : ", over the panel link");
     }
 }

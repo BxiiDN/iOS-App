@@ -12,7 +12,6 @@
 #include <filesystem>
 #include <string>
 #include <sys/stat.h>
-#include <sys/wait.h>
 #include <unistd.h>
 
 #include "../../kernel/identity.h"
@@ -67,26 +66,7 @@ static void expect(const std::string& spec, bool want) {
   }
 }
 
-static int duo(const char* root) {
-  path::set_root(root);
-  expect("1398x2034@3", false);  // as it is without the option
-  expect("780x1688@2", false);   // an iPhone's
-  expect("932x1354@2", false);
-  expect("932x1356@2", true);
-  const auto& id = identity::get();
-  if (id.panel_width != 932 || id.panel_height != 1356 || id.panel2_width != 1338 || id.panel2_height != 1902 ||
-      id.panel_ppi != 307 || identity::display_scale() != 2) {
-    fprintf(stderr, "FAIL the Duo at 2x: %ux%u, %ux%u, %u ppi @%u\n", id.panel_width, id.panel_height,
-            id.panel2_width, id.panel2_height, id.panel_ppi, identity::display_scale());
-    ++failures;
-  }
-  expect("932x1356@2", false);  // once
-  fflush(stdout);
-  return failures ? 1 : 0;
-}
-
-int main(int argc, char** argv) {
-  if (argc == 3 && !strcmp(argv[1], "--duo")) return duo(argv[2]);
+int main() {
   const char* tmp = getenv("TMPDIR");
   if (!tmp || !*tmp) tmp = access("/data/local/tmp", W_OK) == 0 ? "/data/local/tmp" : "/tmp";
   char root[256];
@@ -148,25 +128,6 @@ int main(int argc, char** argv) {
   expect("1080x2700@3", true);    // 360 pt at the 22.5:9 ceiling
   expect("1080x2706@3", false);   // past the 22.5:9 ceiling
   expect("1080x02340@3", false);  // not written as PhoneDisplay writes it
-
-  // An iPhone Duo's two panels at 2x (DuoPicture.spec), in a child: the identity is read once.
-  fflush(stdout);
-  if (pid_t child = fork(); child == 0) {
-    failures = 0;
-    if (FILE* f = fopen((caches + "/identity").c_str(), "w")) {
-      fputs("machine=iPhone19,4\npanel_width=1398\npanel_height=2034\npanel_ppi=460\n"
-            "panel2_width=2007\npanel2_height=2853\n", f);
-      fclose(f);
-    }
-    execl("/proc/self/exe", "identitytest", "--duo", dir, static_cast<char*>(nullptr));
-    _exit(1);
-  } else {
-    int status = 0;
-    if (child < 0 || waitpid(child, &status, 0) != child || status != 0) {
-      fprintf(stderr, "FAIL the iPhone Duo's display\n");
-      ++failures;
-    }
-  }
 
   std::error_code error;
   std::filesystem::remove_all(dir, error);

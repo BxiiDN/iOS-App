@@ -252,7 +252,7 @@ final class Gpu {
                 } else if (drawn != null) {
                     Collections.addAll(cmd, "--mode", drawn.mode());
                 } else if (device == Device.DUO) {
-                    int[] shown = DuoPicture.drawn(DuoPicture.direct() ? DuoDisplay.INNER : DuoDisplay.OUTER);
+                    int[] shown = DuoPicture.direct() ? DuoDisplay.INNER : DuoDisplay.OUTER;
                     Collections.addAll(cmd, "--mode", shown[0] + "x" + shown[1]);
                     if (!cmd.contains("-v")) cmd.add("-v");  // iOS App: its times, for the log people send
                 } else if (device != Device.WATCH) {
