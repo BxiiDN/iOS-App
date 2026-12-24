@@ -1626,6 +1626,21 @@ public final class SettingsActivity extends Activity {
                         button.post(this::render);
                     });
         }
+        if (current == Device.DUO) {
+            // iOS App, DuoPicture: how much of the picture the GPU has to draw.
+            String title = getString(R.string.duo_picture);
+            String[] choices = {getString(R.string.duo_picture_light), getString(R.string.duo_picture_medium),
+                    getString(R.string.duo_picture_full)};
+            int now = DuoPicture.choice(this);
+            LinearLayout picture = group(null);
+            row(picture, title, choices[now], v -> ui.choose(title, choices, now, which -> {
+                if (which == now) return;
+                DuoPicture.choose(this, which);
+                render();
+                offerRestart();
+            }));
+            ui.footer(picture, getString(R.string.duo_picture_detail));
+        }
         if (IosApps.serves(current)) {
             // iOS App, IosLock: a padlock over iOS that has Android pin it, so its gestures stay in iOS.
             android.content.SharedPreferences lockPrefs = getSharedPreferences(IosLock.PREFS, MODE_PRIVATE);
@@ -3653,6 +3668,8 @@ public final class SettingsActivity extends Activity {
         s.append("- CPU: ").append(missing == null ? "ok" : missing.isEmpty() ? "not arm64" : "missing " + missing)
                 .append(cpu.emulated == null ? "" : ", in software: " + cpu.emulated).append('\n');
         s.append("- GPU driver: ").append(Gpu.describe(c)).append('\n');
+        if (Device.current(c) == Device.DUO)
+            s.append("- Duo picture: ").append(DuoPicture.last(c)).append('\n');
         s.append("- Setup: ").append(Setup.needed(c) ? "not done" : "done")
                 .append(", firmware ").append(Kernel.hasFirmware(c) ? "installed" : "not installed").append('\n');
         if (Build.VERSION.SDK_INT >= 31)

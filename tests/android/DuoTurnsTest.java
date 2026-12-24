@@ -48,6 +48,14 @@ public final class DuoTurnsTest {
         float wide = 2853f / 2007f, tall = 1f / wide;
         if (Math.abs(2880f / 1800f - wide) / wide > 0.15f || Math.abs(1800f / 2880f - tall) / tall > 0.15f)
             throw new AssertionError("Xiaomi Pad 6, fill");
+        // At 2x (DuoPicture): the same points, and each picture its own panel's still.
+        int[] outer = {1398, 2034}, inner = {2007, 2853};
+        for (int[] p : new int[][] {outer, inner})
+            for (int side : p)
+                if (side % 3 != 0 || DuoTurns.half(side) / 2 != side / 3) throw new AssertionError("2x of " + side);
+        if (!DuoTurns.ofPanel(inner, 2007, 2853) || !DuoTurns.ofPanel(inner, 1338, 1902)
+                || DuoTurns.ofPanel(inner, 1398, 2034) || DuoTurns.ofPanel(inner, 932, 1356)
+                || !DuoTurns.ofPanel(outer, 932, 1356)) throw new AssertionError("whose picture");
         if (xiaomi18 != 3) throw new AssertionError("Xiaomi 18 Fold: " + xiaomi18);
         if (mixFold4 != 0) throw new AssertionError("MIX Fold 4: " + mixFold4);
         if (pixel10 != 0) throw new AssertionError("Pixel 10 Pro Fold: " + pixel10);

@@ -26,6 +26,7 @@ def kernel_program(iokit):
     return (KERNEL_SETUP + function(GPU, 'gpulink::SwapResult swap_surface(') + KERNEL_END
             + function(iokit, 'bool front_lock(hostlink::Picture* out)')
             + function(iokit, 'void front_unlock()')
+            + function(iokit, 'bool wait_whole(uint32_t id, const SwapEvent& e)')
             + function(iokit, 'bool present(uint32_t swap_id, uint32_t surface_id,')
             + KERNEL_TESTS)
 
@@ -42,10 +43,12 @@ KERNEL_SETUP = r"""
 #include "kernel/gpu_link.h"
 namespace gpulink=idroid::gpulink;
 constexpr int32_t kIOReturnUnsupported=-1,kIOReturnBadArgument=-3;
-#define logf(...) ((void)0)
+template<class... A> void logf(const char*,A...){}
 bool frame_info_untold(){return false;}
 void frame_info_tell(uint32_t,uint64_t,uint64_t){}
-constexpr unsigned kSwapWaitMs=100;
+constexpr unsigned kSwapWaitMs=100,kPictureWaitMs=1000;
+static uint64_t clock_ms=0,wait_costs=0,whole_at=0;  // a clock of the test's: what a wait takes, when the event comes
+uint64_t frames_now_ms(){return clock_ms;}
 static int32_t answer_status=0;
 static uint64_t answer_value=0;
 static unsigned waits=0,hides=0,view_posts=0,scans=0,scanouts=0;
@@ -70,7 +73,7 @@ int32_t display_call(uint32_t op,std::initializer_list<uint64_t> args,uint64_t* 
  assert(op==gpulink::kSwap);*out=answer_value;return answer_status;
 }
 bool event_wait(uint64_t,uint64_t,uint32_t){
- ++waits;if(recovery_probe)recovery_probe();return wait_ok;
+ ++waits;clock_ms+=wait_costs;if(recovery_probe)recovery_probe();return whole_at ? clock_ms>=whole_at : wait_ok;
 }
 bool present_surface(uint32_t surface,bool* copied=nullptr,uint64_t=0,uint64_t=0,uint32_t=0,uint64_t=0){
  if(copied)*copied=false;
@@ -135,6 +138,21 @@ int main(){
  assert(gpu::swap_surface(7,0,0,1,2,100,3,4,17,123456)==Result::Separate);
  assert(waits==0 && hides==0);
  assert(cases==36);
+ // The panel link's picture: waited for past kSwapWaitMs, until it is whole.
+ clock_ms=0;waits=0;wait_costs=100;whole_at=500;
+ assert(wait_whole(17,{1,2}) && waits==5 && "a slow picture is waited for");
+ clock_ms=0;waits=0;whole_at=5000;
+ assert(!wait_whole(17,{1,2}) && waits==10 && "not for ever");
+ clock_ms=0;waits=0;wait_costs=1;whole_at=0;wait_ok=false;
+ assert(!wait_whole(17,{1,2}) && waits==1 && "a host that is gone is asked once");
+ // And only by the link: the host's own display is asked for the picture as before.
+ for(bool on_host:{false,true}){
+  answer_status=kIOReturnUnsupported;clock_ms=0;waits=0;wait_costs=100;whole_at=500;
+  g_front_on_host.store(on_host);g_front.id=0;
+  Swap swap;
+  present(17,7,&swap,true,123456);
+  assert(waits==(on_host?1u:5u));
+ }
 }
 """
 HOST_SETUP = r"""

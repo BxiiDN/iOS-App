@@ -252,7 +252,9 @@ final class Gpu {
                 } else if (drawn != null) {
                     Collections.addAll(cmd, "--mode", drawn.mode());
                 } else if (device == Device.DUO) {
-                    Collections.addAll(cmd, "--mode", DuoDisplay.OUTER[0] + "x" + DuoDisplay.OUTER[1]);
+                    int[] shown = DuoPicture.drawn(DuoPicture.direct() ? DuoDisplay.INNER : DuoDisplay.OUTER);
+                    Collections.addAll(cmd, "--mode", shown[0] + "x" + shown[1]);
+                    if (!cmd.contains("-v")) cmd.add("-v");  // iOS App: its times, for the log people send
                 } else if (device != Device.WATCH) {
                     int[] panel = panel(home);
                     if (panel != null)
@@ -260,8 +262,9 @@ final class Gpu {
                 }
                 // The Duo's two panels differ in size, and the host's display has one window, of
                 // the first one's (--mode): its pictures come over the panel link instead, which
-                // shows the panel of the screen in use (kernel/iokit.cpp's present).
-                if (a.probe != Probe.SERVICES && device != Device.DUO)
+                // shows the panel of the screen in use (kernel/iokit.cpp's present). iOS App: but on a
+                // tablet, where only the inner one is shown (DuoPicture.direct).
+                if (a.probe != Probe.SERVICES && (device != Device.DUO || DuoPicture.direct()))
                     Collections.addAll(cmd, "--display", libs + "/libidroidrelay.so");
                 String socket = newSocket(false);
                 cmd.add(socket);

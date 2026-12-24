@@ -1702,7 +1702,7 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
      */
     private boolean ofThisScreen(int width, int height) {
         int[] p = duoPanel;
-        if (p == null || (p[0] == width && p[1] == height)) {
+        if (p == null || DuoTurns.ofPanel(p, width, height)) {
             otherPanelSince = 0;
             return true;
         }

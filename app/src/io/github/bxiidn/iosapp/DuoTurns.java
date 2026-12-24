@@ -56,6 +56,16 @@ final class DuoTurns {
         return unfoldedWidth > unfoldedHeight ? (rotation + 1) & 3 : rotation;
     }
 
+    /** iOS App: a side of a panel at 2x, of its 3x pixels: the same points (all four divide by 3). */
+    static int half(int side) {
+        return side * 2 / 3;
+    }
+
+    /** iOS App: whether a picture is `panel`'s, at 3x or at 2x (DuoPicture). */
+    static boolean ofPanel(int[] panel, int width, int height) {
+        return panel[0] == width && panel[1] == height || half(panel[0]) == width && half(panel[1]) == height;
+    }
+
     /**
      * iOS App: whether an unfolded screen is a tablet's, the one screen the device has: no hinge
      * sensor, no folded screen ever seen (`foldedLong` 0 or less), and longer than a near square
