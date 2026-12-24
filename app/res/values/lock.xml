@@ -14,4 +14,6 @@
     <string name="duo_picture_glass">On (as on the iPhone Duo)</string>
     <string name="duo_picture_plain">Off (lighter)</string>
     <string name="duo_picture_detail">Off turns on iOS\'s Reduce Transparency: Control Center has less to draw, and the Dock and panels become solid blocks. Used from the next start of iOS.</string>
+    <string name="gpu_lost_restart">The graphics process stopped. Starting iOS again…</string>
+    <string name="gpu_lost_stop">The graphics process keeps stopping, so iOS was shut down. Please share the logs from Settings.</string>
 </resources>

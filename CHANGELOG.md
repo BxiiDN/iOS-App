@@ -3,6 +3,28 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.8.4] - 2026-12-25
+
+From the user's log of 0.8.3 on a Xiaomi Pad 6: the GPU's process ended about three minutes into
+the iPhone Duo, twice, and left a black screen; the iPad closed by itself.
+
+### Fixed
+- **A black screen for good.** Nothing watched the GPU's process. When it ends now, iOS starts
+  again with a new one by itself, twice in a row at most, then shuts down with a message. An iOS
+  left black by an earlier start of the app is not shown again but started anew.
+- **Turnip (Adreno) crash when memory is short** (iDroid #4560): a submission the driver had
+  refused was sent again without its data. The log has memory running short just before the end.
+
+### Changed
+- Xiaomi Pad 6: the Turnip mode goes back to *Safe (No UBWC)* once; the log had UBWC with the flag
+  hint. Settings can still choose another. A mode the GPU's process ends in goes back to Safe.
+- The log ZIP says how the GPU's process and the app's ended, keeps the ended one's log, and has
+  the other installed devices' last logs.
+
+### Not known
+- Which of the two ended the process: the old log does not say. The next one will.
+- The start's length (the log has about 100 seconds of the turning wheel) is as before.
+
 ## [0.8.3] - 2026-12-24
 
 ### Fixed

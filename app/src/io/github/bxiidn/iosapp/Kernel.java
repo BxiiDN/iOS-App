@@ -125,7 +125,8 @@ final class Kernel {
         AndroidFolder.start(c, Device.current(c));
         // A surviving guest child can still answer the panel after launchd was killed.
         // Only trust the socket when we have no launchd handle (an earlier app process).
-        if (process == null && panelAnswers(c)) {
+        // iOS App: one that lost its GPU has a black screen for good, and boots again instead.
+        if (process == null && panelAnswers(c) && !GpuWatch.gone(home(c))) {
             Device current = Device.current(c);
             if (current == Device.MAC) activeMacPanelSpec = savedMacPanelSpec(c);
             if ((current == Device.PHONE || current == Device.MAC) && video == null)
@@ -157,6 +158,7 @@ final class Kernel {
         String customSerial = serial(c);
         String bootSerial = resolveBootSerial(defaultSerial(c), customSerial, extra);
         SafeModeNotice.forget(c);
+        PadSix.steadyDriver(c);
         if (device == Device.DUO) DuoPicture.prepare(c, home, HomeReady.isSince(c, 0), safe);
         HomeReady.forget(c);  // the new system says again when its Home Screen is up
         OrientationLockSync.forget(c);
@@ -865,6 +867,22 @@ final class Kernel {
         return -1;
     }
 
+    /**
+     * iOS App: the GPU's host ended under a running iOS (GpuWatch). Where that is still so under
+     * the lock boots and ends share, iOS is shut down, `before` runs, and iOS starts again as on
+     * its own restart (`again`), or is left off. False: the boot had ended or changed meanwhile.
+     */
+    static synchronized boolean gpuLost(Context app, java.util.function.BooleanSupplier still, boolean again, Runnable before) {
+        if (shuttingDown || !still.getAsBoolean() || process == null || !process.isAlive()) return false;
+        synchronized (bootLock) { ++generation; }  // no boot watcher's failure
+        shutdown();
+        before.run();
+        EndListener listener = onEnd;
+        if (listener != null) listener.onEnd(again);
+        else if (again) boot(app);
+        return true;
+    }
+
     private static long procStartTime(int pid) {
         try {
             String stat = new String(java.nio.file.Files.readAllBytes(new File("/proc/" + pid + "/stat").toPath()),
@@ -1186,6 +1204,7 @@ final class Kernel {
      * ended in HOST_EXIT_MS is killed. Not on the main thread: boot's callers run it on their own.
      */
     private static void killAll() {
+        GpuWatch.leave();  // the host's end below is ours
         closeVideo();  // new boot, device switch or shutdown
         long began = android.os.SystemClock.uptimeMillis();
         File[] entries = new File("/proc").listFiles();

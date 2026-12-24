@@ -21,4 +21,19 @@ final class PadSix {
     static boolean is() {
         return "pipa".equalsIgnoreCase(Build.DEVICE) || "pipa".equalsIgnoreCase(Build.PRODUCT);
     }
+
+    /**
+     * The driver's own mode, once: 0.8.3 lost its GPU host on this tablet within minutes, on the
+     * iPhone Duo and the iPad, with Turnip's UBWC on (the user's log), which Settings had been
+     * set to. Settings can still choose another one after this.
+     */
+    static void steadyDriver(android.content.Context c) {
+        if (!is()) return;
+        android.content.SharedPreferences p = c.getSharedPreferences("panel", android.content.Context.MODE_PRIVATE);
+        if (p.getBoolean(STEADY, false)) return;
+        p.edit().putBoolean(STEADY, true).apply();
+        if (Gpu.TurnipMode.current(c) != Gpu.TurnipMode.SAFE) Gpu.TurnipMode.SAFE.save(c);
+    }
+
+    private static final String STEADY = "pad6_steady_driver";
 }
