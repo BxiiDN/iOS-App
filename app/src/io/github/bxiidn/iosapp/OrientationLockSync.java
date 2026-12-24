@@ -76,6 +76,15 @@ final class OrientationLockSync {
         this.resyncOrientation = resyncOrientation;
     }
 
+    /**
+     * iOS App: whether the lock keeps the way the window lies, as an iPad's does, and not upright
+     * as an iPhone's: also an iPhone Duo's on a tablet, where Android gives a window that asks
+     * to be upright the whole screen on its side all the same.
+     */
+    private boolean tablet() {
+        return device == Device.PAD || (device == Device.DUO && DuoDisplay.tablet(app));
+    }
+
     int initialRequestedOrientation() {
         boolean androidLocked = readAndroidLocked();
         synchronized (STATE_LOCK) {
@@ -83,7 +92,7 @@ final class OrientationLockSync {
                 return toRequestedOrientation(sharedState.activityMode());
             }
         }
-        OrientationLockSyncState preview = new OrientationLockSyncState(device == Device.PAD, androidLocked);
+        OrientationLockSyncState preview = new OrientationLockSyncState(tablet(), androidLocked);
         return toRequestedOrientation(preview.activityMode());
     }
 
@@ -162,7 +171,7 @@ final class OrientationLockSync {
             } else {
                 cancelPendingPushLocked();
                 cancelReconcileLocked();
-                state = new OrientationLockSyncState(device == Device.PAD, androidLocked);
+                state = new OrientationLockSyncState(tablet(), androidLocked);
                 if (fresh) {
                     savedSynced = -1;  // Kernel.boot removed the record (forget)
                     decision = state.onFreshBoot(androidLocked);
@@ -191,7 +200,7 @@ final class OrientationLockSync {
             if (sharedState == null || syncedDevice != device) {
                 cancelPendingPushLocked();
                 cancelReconcileLocked();
-                sharedState = new OrientationLockSyncState(device == Device.PAD, readAndroidLocked());
+                sharedState = new OrientationLockSyncState(tablet(), readAndroidLocked());
                 syncedDevice = device;
                 savedSynced = -1;
             }

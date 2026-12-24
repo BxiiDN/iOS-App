@@ -30,9 +30,24 @@ public final class DuoTurnsTest {
         // inch) shows the inner panel, its picture the way the screen lies, as an iPad's does.
         if (!DuoTurns.unfoldedScreen(1800, 309f, 360)) throw new AssertionError("Xiaomi Pad 6");
         if (!DuoTurns.unfoldedScreen(1800, 0f, 360)) throw new AssertionError("Xiaomi Pad 6, no dpi");
-        int pad6 = DuoTurns.bookTurns(1800 / 309f, 2880 / 309f, 0f);
-        for (int turns = 0; turns < 4; ++turns)
-            if (DuoTurns.pictureTurns(turns, true, pad6) != turns) throw new AssertionError("Xiaomi Pad 6, turn " + turns);
+        if (!DuoTurns.tabletScreen(false, 0f, 1800 / 309f, 2880 / 309f)) throw new AssertionError("Xiaomi Pad 6, tablet");
+        if (DuoTurns.tabletScreen(true, 0f, 1672 / 440f, 2364 / 440f)) throw new AssertionError("Xiaomi 18 Fold, tablet");
+        if (DuoTurns.tabletScreen(false, 1712 / 440f, 1672 / 440f, 2364 / 440f))
+            throw new AssertionError("a foldable without the sensor, folded before");
+        if (DuoTurns.tabletScreen(false, 0f, 2224 / 418f, 2488 / 418f)) throw new AssertionError("MIX Fold 4, tablet");
+        for (int turns = 0; turns < 4; ++turns) {
+            boolean side = (turns & 1) != 0;
+            int q = DuoTurns.tabletTurns(turns), told = (q + 1) & 3;
+            if (((q & 1) != 0) != side) throw new AssertionError("Xiaomi Pad 6, the picture's shape, turn " + turns);
+            if (told != (side ? 0 : 1)) throw new AssertionError("Xiaomi Pad 6, told " + told + ", turn " + turns);
+            // The screen is `told` quarter turns from iOS's device frame, that from the sensors' axes.
+            if (((DuoTurns.tabletSensorRotation(turns, q) + told) & 3) != turns)
+                throw new AssertionError("Xiaomi Pad 6, sensors, turn " + turns);
+        }
+        // To the edges on its side: within PanelView's DUO_FILL_SLACK (0.15) both ways up.
+        float wide = 2853f / 2007f, tall = 1f / wide;
+        if (Math.abs(2880f / 1800f - wide) / wide > 0.15f || Math.abs(1800f / 2880f - tall) / tall > 0.15f)
+            throw new AssertionError("Xiaomi Pad 6, fill");
         if (xiaomi18 != 3) throw new AssertionError("Xiaomi 18 Fold: " + xiaomi18);
         if (mixFold4 != 0) throw new AssertionError("MIX Fold 4: " + mixFold4);
         if (pixel10 != 0) throw new AssertionError("Pixel 10 Pro Fold: " + pixel10);
