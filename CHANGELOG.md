@@ -3,6 +3,19 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.8.3] - 2026-12-24
+
+### Fixed
+- **The iPhone Duo's Home Screen is whole again.** 0.8.2 drew it at 2x on the Xiaomi Pad 6 to have
+  less to draw, which the Duo's SpringBoard has no layout for: empty icons, the Dock's icons on top
+  of one another, battery and Wi-Fi in the wrong places. It is back at the Duo's own 3x, with the
+  glass, as in 0.8.1.
+
+### Kept from 0.8.2
+- A picture is shown only once it is whole (no black blocks).
+- On a tablet the GPU's host shows the Duo's picture itself.
+- Settings > Display > *Glass effect* turns the glass off for less to draw; it is on by default.
+
 ## [0.8.2] - 2026-12-24
 
 From the user's film of 0.8.1 on a Xiaomi Pad 6: Control Center on the iPhone Duo moved once in

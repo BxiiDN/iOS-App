@@ -22,7 +22,8 @@ Last updated: 2026-12-14 (v0.1.0).
 | iPadOS filling a landscape tablet (turned panel, stretch) | UNTESTED | v0.1.3: Settings → Display → Fill the screen (on by default) |
 | iPhone Duo (iPhone19,4, iOS 27.2.1 24B91034) starts on the Xiaomi Pad 6 | VERIFIED | User's photo 2026-12-24 (v0.8.0): the Home Screen, upright between black bars. From iDroid's open pull request #2456; still experimental, its firmware is built for Armv9.5 (arm64e_x1), and single apps may meet instructions the Snapdragon 870 has not |
 | iPhone Duo filling a tablet on its side | VERIFIED | User's film 2026-12-24 (v0.8.1, Xiaomi Pad 6): the Home Screen to all four edges |
-| iPhone Duo's speed on the Xiaomi Pad 6 | PARTIAL | The same film: Home Screen pages move with drops; Control Center drew once in seconds, with black blocks. v0.8.2 draws at 2x with Reduce Transparency and waits for whole pictures, UNTESTED |
+| iPhone Duo's speed on the Xiaomi Pad 6 | PARTIAL | User's film of v0.8.1: Home Screen pages move with drops; Control Center drew once in seconds, with black blocks. v0.8.3 waits for whole pictures and shows them from the GPU's host, UNTESTED |
+| iPhone Duo drawn at 2x | FAILED | User's photos 2026-12-24 (v0.8.2): empty icons, Dock and status bar out of place. Removed in v0.8.3 |
 | Xiaomi Pad 6 (SM8250, Kryo 585 with LSE, 8 GB): device check | VERIFIED | User's screenshots 2026-12-14: Linux 4.19.325 passes, 8 GB, storage passes; jscvt/paca/pacg/sha3 absent from the ARMv8.2 cores and provided by iOS App (shown green with that note from v0.1.2). |
 | Xiaomi Pad 6: iOS 27.2.1 (iPhone 14) boots | VERIFIED | User's screenshot 2026-12-14: Settings shows "iOS 27.2.1 · running now" (v0.1.0). |
 

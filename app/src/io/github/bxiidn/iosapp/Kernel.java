@@ -305,10 +305,6 @@ final class Kernel {
                 cmd.add(islandMode);
             }
         }
-        if (device == Device.DUO && DuoPicture.half() && !PhoneDisplay.overrides(extra)) {
-            cmd.add("--phone-display");
-            cmd.add(DuoPicture.spec());
-        }
         if (cpuDisplay) {
             // Drawn on the CPU there are no GPU options, --refresh included: at most ikernel's
             // default 60, whatever the screen allows, or Settings' refresh rate where lower.
