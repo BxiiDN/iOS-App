@@ -284,7 +284,19 @@ final class MotionSensors implements SensorEventListener {
      * tablets/foldables where natural landscape is guest LandscapeLeft: ROTATION_270).
      */
     private int readPortraitSensorRotation() {
-        return portraitSensorRotation(currentDisplay(context));
+        return guestSensorRotation(context, currentDisplay(context));
+    }
+
+    /** portraitSensorRotation, but for an iPhone Duo on a tablet, held as iOS is told it is. */
+    static int guestSensorRotation(Context context, Display shown) {
+        if (shown != null && Device.current(context) == Device.DUO && DuoDisplay.tablet(context)) {
+            // iOS App: iOS's Duo is not the tablet's own way up (DuoTurns.tabletTurns).
+            Display.Mode mode = shown.getMode();
+            int rotation = shown.getRotation();
+            boolean wide = mode != null && mode.getPhysicalWidth() > mode.getPhysicalHeight();
+            return DuoTurns.tabletSensorRotation(rotation, DuoTurns.tabletTurns(wide ? rotation + 1 : rotation));
+        }
+        return portraitSensorRotation(shown);
     }
 
     static int portraitSensorRotation(Display display) {

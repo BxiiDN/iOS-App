@@ -27,6 +27,7 @@ final class MotionLink implements SensorEventListener {
             Sensor.TYPE_MAGNETIC_FIELD, Sensor.TYPE_GRAVITY, Sensor.TYPE_LINEAR_ACCELERATION,
             Sensor.TYPE_ROTATION_VECTOR};
     private Display display;
+    private Context app;  // for an iPhone Duo on a tablet (MotionSensors.guestSensorRotation)
     private final SensorManager manager;
     private final long[] times = new long[TYPES.length];
     private final float[] values = new float[15];
@@ -78,6 +79,7 @@ final class MotionLink implements SensorEventListener {
 
     synchronized void refreshDisplay(Context activity) {
         display = MotionSensors.currentDisplay(activity);
+        app = activity.getApplicationContext();
     }
 
     private void serve(LocalServerSocket socket) {
@@ -140,7 +142,7 @@ final class MotionLink implements SensorEventListener {
         data.putInt(mask).putInt(accuracy).putLong(now);
         for (long time : times) data.putLong(time);
         // Remap the entire snapshot together, including samples cached before a fold.
-        int rotation = MotionSensors.portraitSensorRotation(display);
+        int rotation = MotionSensors.guestSensorRotation(app, display);
         for (int i = 0; i < 15; i += 3) {
             float x = values[i], y = values[i + 1];
             data.putFloat(MotionAxes.remapX(rotation, x, y));

@@ -3,6 +3,21 @@
 iOS App's own releases. The runtime's history before the fork is iDroid's (git history up to
 `6f9b268`, iDroid v0.7.1 and later `main`).
 
+## [0.8.1] - 2026-12-24
+
+### Fixed
+- **The iPhone Duo fills the Xiaomi Pad 6 on its side.** With Android's auto-rotate off, the Duo
+  was locked upright as an iPhone is, and Android gave the window the whole wide screen all the
+  same: an upright picture between two black bars. On a tablet the Duo now turns and locks as the
+  iPad does, its inner display on its side, the way it lies when the phone is held open, and
+  *Fill the screen* stretches it to the edges (12.5%).
+- The Duo's picture is the right way up whichever side of the tablet is on top, and its motion
+  sensors follow the way iOS is told it is held.
+
+### Verified
+- iPhone Duo (iOS 27.2.1) starts to its Home Screen on the Xiaomi Pad 6 (Snapdragon 870), by the
+  user's photo of 0.8.0 on 2026-12-24.
+
 ## [0.8.0] - 2026-12-23
 
 ### Added

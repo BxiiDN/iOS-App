@@ -57,6 +57,36 @@ final class DuoTurns {
     }
 
     /**
+     * iOS App: whether an unfolded screen is a tablet's, the one screen the device has: no hinge
+     * sensor, no folded screen ever seen (`foldedLong` 0 or less), and longer than a near square
+     * foldable's (bookTurns' 1.25; the Xiaomi Pad 6's 1.6).
+     */
+    static boolean tabletScreen(boolean hinge, float foldedLong, float width, float height) {
+        return !hinge && !(foldedLong > 0f) && width > 0f && height > 0f
+                && Math.max(width, height) >= 1.25f * Math.min(width, height);
+    }
+
+    /**
+     * iOS App: the picture's quarter turns on a tablet, for the screen's own: 3 on its side and 0
+     * upright, whichever way round Android has it. iOS is told a quarter turn more (DuoDisplay.
+     * deviceTurns): the Duo held open like a book for a tablet on its side, a quarter turn from
+     * it for one upright. So the picture is up on the screen every way it is held, and iOS is
+     * never told an upside-down device, which an iPhone's Home Screen does not turn to.
+     */
+    static int tabletTurns(int screenTurns) {
+        return (screenTurns & 1) != 0 ? 3 : 0;
+    }
+
+    /**
+     * iOS App: the Surface rotation from the sensors' axes to the device frame iOS has on a
+     * tablet, where Android's `surfaceRotation` shows the picture at `pictureTurns`
+     * (tabletTurns): iOS's device is not the tablet's own way up, but the one it is told.
+     */
+    static int tabletSensorRotation(int surfaceRotation, int pictureTurns) {
+        return (surfaceRotation - pictureTurns - 1) & 3;
+    }
+
+    /**
      * The quarter turns the panel's picture is shown at on the screen (as PanelView takes them),
      * for the screen's own (`screenTurns`): those, but for the inner panel on the unfolded screen
      * (`unfoldedScreen`), whose picture lies a quarter turn from the book-held device

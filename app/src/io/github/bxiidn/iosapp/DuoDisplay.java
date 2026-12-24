@@ -2,7 +2,10 @@
 package io.github.bxiidn.iosapp;
 
 import android.content.Context;
+import android.hardware.Sensor;
+import android.hardware.SensorManager;
 import android.hardware.display.DisplayManager;
+import android.os.Build;
 import android.util.DisplayMetrics;
 import android.view.Display;
 
@@ -56,9 +59,26 @@ final class DuoDisplay {
             else if (!unfolded && prefs.getFloat(FOLDED_LONG, 0f) != Math.max(in[0], in[1]))
                 prefs.edit().putFloat(FOLDED_LONG, Math.max(in[0], in[1])).apply();
         }
+        if (tablet(c)) return DuoTurns.tabletTurns(screenTurns);
         int book = DuoTurns.bookTurns(prefs.getFloat(UNFOLDED_WIDTH, 0f), prefs.getFloat(UNFOLDED_HEIGHT, 0f),
                 prefs.getFloat(FOLDED_LONG, 0f));
         return DuoTurns.pictureTurns(screenTurns, unfolded, book);
+    }
+
+    private static Boolean hinge;  // whether Android has the hinge's sensor (main thread and sensors': the same answer)
+
+    /** iOS App: whether the Duo is shown on a tablet (DuoTurns.tabletScreen): turned and locked as an iPad is. */
+    static boolean tablet(Context c) {
+        if (!onUnfoldedScreen(c)) return false;
+        Boolean has = hinge;
+        if (has == null) {
+            SensorManager sm = c.getSystemService(SensorManager.class);
+            has = Build.VERSION.SDK_INT >= 30 && sm != null && sm.getDefaultSensor(Sensor.TYPE_HINGE_ANGLE) != null;
+            hinge = has;
+        }
+        float[] in = naturalInches(c);
+        return in != null && DuoTurns.tabletScreen(has,
+                c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getFloat(FOLDED_LONG, 0f), in[0], in[1]);
     }
 
     /** Where the screens' sizes are noted (pictureTurns). */
