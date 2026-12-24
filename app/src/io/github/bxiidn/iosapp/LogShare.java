@@ -33,7 +33,7 @@ import java.util.zip.ZipOutputStream;
 final class LogShare {
     private static final long LOG_TAIL = 16L << 20, LOGCAT_TAIL = 4L << 20, CRASH_TAIL = 1L << 20;
     private static final int CRASH_REPORTS = 30;
-    private static final String[] LOGS = {"ikernel.log", "gpu-host.log", "gpu-probe.log", "fwprep.log", "fwprep-job.log", "fwprep-registry.log"};
+    private static final String[] LOGS = {"ikernel.log", "gpu-host.log", GpuWatch.PREVIOUS, "gpu-probe.log", "fwprep.log", "fwprep-job.log", "fwprep-registry.log"};
     private static final String[] SETTINGS = {"ikernel.args", "ikernel.run", "gpu-host.args"};
     private static final String[] CRASH_DIRS = {
         "root/private/var/mobile/Library/Logs/CrashReporter", "root/private/var/root/Library/Logs/CrashReporter",
@@ -51,14 +51,42 @@ final class LogShare {
                     + "- Saved IPv4 default route: " + NetworkSummary.ipv4(new File(home, "network-v4"))
                     + "\n- GPU driver: " + Gpu.driverSummary(c, home)
                     + (Device.current(c) == Device.DUO ? "\n- Duo picture: " + DuoPicture.last(c) : "")
-                    + ExitReport.archiveDetail(c, guest.system)
+                    + ExitReport.archiveDetail(c, guest.system) + appExits(c)
                     + "\n\n" + listing(home));
             for (String name : LOGS) tail(out, name, new File(home, name), LOG_TAIL);
             for (String name : SETTINGS) tail(out, name, new File(home, name), LOG_TAIL);
             tail(out, PREVIOUS, new File(home, PREVIOUS), PREVIOUS_BYTES);
             logcat(out);
             for (String d : CRASH_DIRS) crashReports(out, new File(home, d));
+            // iOS App: the other devices' last boots too, a failure on one is often on all.
+            for (Device d : Device.listed()) {
+                if (d == guest || !d.installed(c)) continue;
+                File other = d.home(c);
+                for (String name : new String[] {"ikernel.log", PREVIOUS, "gpu-host.log", GpuWatch.PREVIOUS})
+                    tail(out, d.name().toLowerCase(Locale.ROOT) + "/" + name, new File(other, name), OTHER_TAIL);
+            }
         });
+    }
+
+    private static final long OTHER_TAIL = 256 << 10;
+
+    /** iOS App: how Android says this app's processes ended (it closed by itself, or was killed). */
+    private static String appExits(Context c) {
+        if (Build.VERSION.SDK_INT < 30) return "";
+        StringBuilder s = new StringBuilder();
+        try {
+            android.app.ActivityManager am = c.getSystemService(android.app.ActivityManager.class);
+            if (am == null) return "";
+            for (android.app.ApplicationExitInfo e : am.getHistoricalProcessExitReasons(null, 0, 8))
+                s.append("\n- App process ended ").append(new Date(e.getTimestamp())).append(": reason ")
+                        .append(e.getReason()).append(", status ").append(e.getStatus())
+                        .append(", importance ").append(e.getImportance())
+                        .append(", ").append(e.getPss() >> 10).append(" MB, ").append(e.getProcessName())
+                        .append(", ").append(e.getDescription());
+        } catch (RuntimeException ignored) {
+            // Diagnostics alone.
+        }
+        return s.toString();
     }
 
     private static int thermalStatus(Context c) {

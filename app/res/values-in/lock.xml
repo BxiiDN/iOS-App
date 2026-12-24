@@ -14,4 +14,6 @@
     <string name="duo_picture_glass">Aktif (seperti iPhone Duo asli)</string>
     <string name="duo_picture_plain">Mati (lebih ringan)</string>
     <string name="duo_picture_detail">Mati berarti Kurangi Transparansi di iOS dinyalakan: Pusat Kontrol lebih ringan digambar, tetapi Dock dan panel menjadi kotak polos. Dipakai mulai iOS menyala berikutnya.</string>
+    <string name="gpu_lost_restart">Proses grafis berhenti. iOS dinyalakan ulang…</string>
+    <string name="gpu_lost_stop">Proses grafis berhenti berulang kali, jadi iOS dimatikan. Bagikan log dari Pengaturan.</string>
 </resources>
